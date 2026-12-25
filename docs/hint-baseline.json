@@ -1,0 +1,38 @@
+{
+ "note": "Sergio Sans SC Regular 正体 hinted 静态的自建 hint 位移基线（不依赖上游静态参照）",
+ "variant": "base",
+ "weight": "Regular",
+ "italic": false,
+ "ppems": {
+  "16": {
+   "gt2": 322,
+   "gt2_ratio": 0.0105,
+   "max_px": 3.95,
+   "second_px": 3.67
+  },
+  "20": {
+   "gt2": 130,
+   "gt2_ratio": 0.0042,
+   "max_px": 3.41,
+   "second_px": 3.3
+  },
+  "24": {
+   "gt2": 142,
+   "gt2_ratio": 0.0046,
+   "max_px": 3.16,
+   "second_px": 2.95
+  },
+  "28": {
+   "gt2": 88,
+   "gt2_ratio": 0.0029,
+   "max_px": 4.83,
+   "second_px": 3.05
+  },
+  "32": {
+   "gt2": 66,
+   "gt2_ratio": 0.0021,
+   "max_px": 3.52,
+   "second_px": 3.19
+  }
+ }
+}

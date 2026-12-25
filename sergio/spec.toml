@@ -1,0 +1,332 @@
+# Sergio Sans SC 单一规格真相源
+# 构建、验证、打包与文档表格均从此文件读取，不手工分头维护。
+
+[project]
+version = "1.0.0"
+previous_version = "1.0.0"
+vendor_id = "SERG"
+# 固定写入 head.modified 的默认时间（可用环境变量 SOURCE_DATE_EPOCH 覆盖）
+head_modified_utc = "2026-01-01T00:00:00Z"
+italic_angle = -9.4
+copyright = "Copyright (c) 2015-2025, Renzhi Li (aka. Belleve Invis, belleve@typeof.net). Portions Copyright (c) 2016 The Inter Project Authors. Portions © 2014-2025 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. Portions Copyright (c) 2012 Google Inc. Portions Copyright (c) 2024 Vercel, Inc. (Geist)."
+license_description = "This Font Software is licensed under the SIL Open Font License, Version 1.1."
+license_url = "https://openfontlicense.org"
+source_only_legal_name_ids = [7, 8, 9, 10, 11]
+smart_dropout_prep_hex = "b801ff85b0048d"
+gasp_range_all = 15
+lowest_rec_ppem = 3
+
+[axes]
+# Source Han Sans SC VF 的 wght 实际范围（用于限轴断言）
+source_han_limit = [250, 900]
+
+# Android 的 TextView.includeFontPadding 使用 head 包围盒（Skia 的 fTop/fBottom 取自 head yMin/yMax）。
+# 若 head 包围盒超出 hhea 的 ascent/descent，每行会额外多出约 0.6em 的上下留白（小米 MiSans 同样把
+# head 裁到 hhea：其字形实际到 1082/-292，head 写的是 1044/-282）。
+[head_bbox]
+clamp_y_to_hhea = true
+
+[vertical_metrics]
+hhea_ascent = 969
+hhea_descent = -241
+hhea_line_gap = 0
+typo_ascent = 968
+typo_descent = -241
+typo_line_gap = 0
+win_ascent = 968
+win_descent = 241
+
+# 字重表：base_value 为公开 wght 轴坐标（MiSans/Xiaomi 域 150-700）；weight_class 为 OS/2.usWeightClass。
+[[weights]]
+name = "ExtraLight"
+base_value = 200
+weight_class = 200
+flags = 0
+hcfg = "ExtraLight"
+
+[[weights]]
+name = "Light"
+base_value = 250
+weight_class = 300
+flags = 0
+hcfg = "Light"
+
+[[weights]]
+name = "Regular"
+base_value = 330
+weight_class = 400
+flags = 2
+hcfg = "Regular"
+
+[[weights]]
+name = "SemiBold"
+base_value = 520
+weight_class = 600
+flags = 0
+hcfg = "SemiBold"
+
+[[weights]]
+name = "Bold"
+base_value = 630
+weight_class = 700
+flags = 0
+hcfg = "Bold"
+
+[[weights]]
+name = "Heavy"
+base_value = 700
+weight_class = 900
+flags = 0
+hcfg = "Heavy"
+
+# 下划线与删除线随字重线性插值
+[underline]
+thickness = { 200 = 37, 250 = 53, 330 = 68, 520 = 84, 630 = 92, 700 = 113 }
+position = { 200 = -185, 250 = -177, 330 = -169, 520 = -161, 630 = -157, 700 = -147 }
+
+# 唯一字体家族：命名、公开轴区间与内部字重映射。
+[variants.base]
+order = 0
+family = "Sergio Sans SC"
+ps_family = "Sergio-Sans-SC"
+file_prefix = "Sergio-Sans-SC"
+public_limit = [150, 330, 700]
+# 公开字重 -> Source Han 内部字重（按笔画标定到 MiSans/Xiaomi 10 档表，SHS 轴 250-900）
+[variants.base.public_to_internal_wght]
+150 = 250
+200 = 286
+250 = 323
+305 = 375
+330 = 415
+340 = 430
+400 = 492
+480 = 621
+540 = 721
+630 = 833
+700 = 900
+
+[latin]
+prefix = "geist."
+# 光学缩放：Geist x-height 530 / Source Han 543 的倒数，x-height 对齐到 543
+optical_scale = 1.0245
+# 缩放实现：临时把 UPM 声明为 976，再 scale_upem 回 1000（1000/976 = 1.024590）
+scale_source_upem = 976
+# 烘焙进默认 cmap 的 Geist 预设特性：ss05 = 替代大写 I（默认启用）
+bake_features = ["ss05"]
+# Geist GSUB/GPOS 中保留的特性
+gsub = [
+  "aalt", "case", "ccmp", "dlig", "dnom", "frac", "liga", "locl", "numr",
+  "ordn", "pnum", "sinf", "subs", "sups", "tnum",
+  "ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ss10", "ss11",
+]
+gpos = ["kern", "mark", "mkmk"]
+# 这些特性中拉丁 lookup 排在思源 lookup 之前
+first_tags = ["ccmp", "locl", "kern", "mark"]
+# 默认开启（lookup 并入 ccmp，无需应用层显式开启）的 Geist 预设特性：ss11 = Contextual brand styles
+default_on_features = ["ss11"]
+
+# 公开轴 -> Geist 内部字重（按笔画匹配：西文笔画 ≈ 1.05 × 中文笔画；Geist 轴 100-900）
+[latin.wght_map]
+150 = 100
+200 = 179
+250 = 265
+305 = 354
+330 = 401
+340 = 415
+400 = 479
+480 = 568
+540 = 635
+630 = 707
+700 = 752
+
+# 自建 calt：冒号在数字之间垂直居中
+[calt]
+feature = "calt"
+source_glyph = "colon"
+glyph_suffix = "calt"
+# 冒号上移量（Source Han 数字墨迹中心 355 与 Geist 冒号中心 253 之差）
+rise = 102
+# 参与上下文的数字字形来源特性（默认数字 + 等宽数字）
+digit_features = ["tnum"]
+
+[fallback]
+prefix = "fb."
+# Inter VF 的 opsz 轴固定值
+opsz = 14
+# Inter VF 的 UPM（载入后缩放到 1000）
+upem = 2048
+
+[features]
+width_features = ["aalt", "pwid", "fwid", "hwid", "twid", "qwid"]
+source_han_final_gsub = ["locl", "ccmp", "vert", "vrt2", "ljmo", "vjmo", "tjmo", "calt", "hist"]
+far_east_scripts = ["hani", "kana", "bopo", "hang"]
+far_east_languages = ["ZHS"]
+shared_default_scripts = ["cyrl", "grek"]
+own_vertical_features = ["vert", "vrt2"]
+# 需要在所有脚本/语言下都挂载的拉丁特性
+all_script_gsub = ["tnum", "pnum", "calt"]
+
+[codepoints]
+ellipsis = 0x2026
+cjk_ellipsis = 0x22EF
+# 强制保留 Source Han 形态的码位
+source_han_forced = [0x22EF]
+dash_cmap = [0x2014, 0x2015, 0x2E3A, 0x2E3B, 0xFE31]
+dash_locl = [0x2014, 0x2E3A, 0x2E3B]
+# Source Han 破折号 locl 只保留 SC 语言系统
+cjk_locl_languages = ["ZHS "]
+ui_autohint_options = ["--fallback-script=none", "--fallback-scaling"]
+ui_autohint_unscaled = [0x0360, 0x22EF]
+# 码位边界 = 三源并集减去私用区；分工数量为构建断言
+expected_boundary = 46290
+expected_source_han = 44250
+expected_latin = 686
+expected_fallback = 1354
+
+[codepoints.sanitizer_pwid]
+0x00B7 = "interpunct"
+0x2018 = "ident"
+0x2019 = "ident"
+0x201C = "ident"
+0x201D = "ident"
+0x2010 = "half"
+0x2025 = "ellipsis"
+0x2026 = "ellipsis"
+0x31B4 = "half"
+0x31B5 = "half"
+0x31B6 = "half"
+0x31B7 = "half"
+0x31BB = "half"
+
+[sources]
+source_han_tag = "2.005R"
+geist_tag = "v1.10.0"
+inter_tag = "v4.1"
+node_version = "v26.12.1"
+ots_version = "9.3.0"
+
+[sources.archives.source_han_sc]
+filename = "SourceHanSansSC-VF.ttf"
+url = "https://github.com/adobe-fonts/source-han-sans/raw/release/Variable/TTF/SourceHanSansSC-VF.ttf"
+sha256 = "68f866374d8ff04d2103c5b2907f1cab2dbec91ac0fb6ad0b801c6db0c1faa80"
+
+[sources.archives.geist]
+filename = "geist-font-v1.10.0.zip"
+url = "https://github.com/vercel/geist-font/releases/download/v1.10.0/geist-font-v1.10.0.zip"
+sha256 = "d1d0044f445342e257e83689207d38c0ebb027906b37f353d31ffb773af13232"
+
+[sources.archives.inter]
+filename = "Inter-4.1.zip"
+url = "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip"
+sha256 = "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e"
+
+[sources.node_sha256]
+"win-x64-zip" = "b3efd5c70cba3308ed46e7e699a9b8aac075bbc6b027fcb39c84c31acc25e2b4"
+"win-arm64-zip" = "34567581ee63967b37afb6a7a0cc63a2d550a43d5d838adb75982d7e356f2e2c"
+"linux-x64-tar.xz" = "6170b2d474e1c626f43cff3adc118df9fe3b573258a4fc3d850c8dbc6b079bbd"
+"linux-arm64-tar.xz" = "42aa04922591ee5d4dbc7740d452621acf28508239daa512f5ee8c47ee224fdb"
+"darwin-x64-tar.xz" = "69316aaafb4dfcb25ac7b9a460f5c60928a37580284fde410144d0e6c8672d0f"
+"darwin-arm64-tar.xz" = "18830bf448fe187c650dc28c98aa8c968ed1d40b6dd032c081e70a384a1bf660"
+
+[sources.ots_sha256]
+Windows = "3e6c16678a0cb5c2401755bf13d7f7371d09e7f3348468b57da04b0ff23af01f"
+Linux = "1caab4037806688203efd124b97443694794ca69a3dddd9a42b4833a4f8c4967"
+Darwin = "b674ab7a57f54799d37c8f6d28c825f8292ec264c18b537241b367d6eef8d928"
+
+# 差异清单（单一维护处，供验证与文档引用）
+[[differences]]
+id = "latin-geist"
+kind = "intentional"
+title = "西文主体改用 Geist VF，并按 1.0245 光学缩放"
+basis = "Geist x-height 530 与 Source Han 543 不匹配，整体缩放 1.0245 使 x-height 对齐到 543（cap 727.4），与思源中文笔画视觉重量一致。"
+
+[[differences]]
+id = "ss05-baked"
+kind = "intentional"
+title = "Geist ss05（替代大写 I）烘焙进默认 cmap"
+basis = "默认码位直接指向 ss05 字形，同时通过字形别名让 kern/liga 等规则继续覆盖新字形；ss05 特性本身保留为幂等。"
+
+[[differences]]
+id = "ss03-off"
+kind = "intentional"
+title = "Geist ss03（替代小写 l）不启用，小写 l 保持原版形态"
+basis = "ss03 特性仍随字体提供但默认关闭，U+006C 指向 Geist 原生 l；需要替代小写 l 时由应用层显式开启 ss03。"
+
+[[differences]]
+id = "colon-calt"
+kind = "intentional"
+title = "自建 calt：数字之间的冒号自动垂直居中"
+basis = "Geist 无 calt；Source Han 数字墨迹中心为 355，Geist 冒号中心为 253，故新增上移 102 的冒号字形并以 ChainContextSubst 在数字（含 tnum）之间替换。"
+
+[[differences]]
+id = "fallback-inter"
+kind = "intentional"
+title = "Geist 未覆盖的西文码位由 Inter VF 兜底，不带 OpenType 特性"
+basis = "兜底集 = 码位边界内 Geist 与思源都不提供的码位，共 1354 个；仅并入字形与 cmap，不导入 GSUB/GPOS，UPM 2048 缩放到 1000 且不参与光学缩放。"
+
+[[differences]]
+id = "no-static-reference"
+kind = "source_vf"
+title = "不依赖任何静态成品参照件"
+basis = "码位边界由三源并集自算，表级元数据自算并自洽断言，hint 位移门采用绝对阈值与自建基线；构建只读取三个可变源。"
+
+[[differences]]
+id = "vertical-metrics"
+kind = "intentional"
+title = "垂直度量沿用更纱黑体数值"
+basis = "hhea 969/-241/0、typo 968/-241/0、win 968/241；不使用 Geist 的 1005/-295/0 与 1088/262，保证中英混排行距与更纱一致、基线对齐。"
+
+[[differences]]
+id = "chws-vchw"
+kind = "intentional"
+title = "Noto CJK 标点挤压 chws/vchw"
+basis = "通过固定 chws_tool 注入，斜体按剪切前的正体形状判断，VF 与静态一致。"
+
+[[differences]]
+id = "cyrillic-greek-default-routing"
+kind = "intentional"
+title = "西里尔、希腊默认语言共享 DFLT 特性"
+basis = "补齐上游缺失的 tnum/frac/mark/mkmk，使俄语、希腊语数字可切换等宽且组合重音正确定位。"
+
+[[differences]]
+id = "upstream-pair-order"
+kind = "intentional"
+title = "GPOS PairSet 按规范排序"
+basis = "修正上游未排序 PairSet 导致 HarfBuzz 二分查找漏读字偶距的问题。"
+
+[[differences]]
+id = "vertical-3em-dash-segments"
+kind = "intentional"
+title = "竖排 3em 破折号切分为三段 1em 无缝字形"
+basis = "vert/vrt2 中将 3em 破折号通过 MultipleSubst 替换为三段 1em 字形，切口各延伸 16 unit 重叠，正斜体全字重无缝连接。"
+
+[[differences]]
+id = "nonhinting-head-flags"
+kind = "intentional"
+title = "unhinted 静态与 VF 清除 head.flags bit 2/3"
+basis = "OpenType 规范仅对 hinted 字体强烈建议置位 head.flags bit 3，故 hinted 静态设为 15；unhinted 静态与 VF 无逐字形指令，清除 bit 2 与 bit 3（head.flags = 3）。"
+
+[[differences]]
+id = "os2-metadata"
+kind = "intentional"
+title = "表级元数据自算与 STAT 写入"
+basis = "写入项目 achVendID（SERG），按实际布局重算 OS/2.usMaxContext 与 xAvgCharWidth，确保 ulUnicodeRange bit 57 置位；写入 STAT 表与英文 nameID 13/14（OFL 许可证）。"
+
+[[differences]]
+id = "heavy-weight"
+kind = "intentional"
+title = "Heavy 字重与独立混合 Hinting"
+basis = "由 VF 单真相源提供并配独立 hcfg，且补足 cvt 表以消除 FreeType 严格模式下的执行预算中止。"
+
+[[differences]]
+id = "xiaomi-weight-axis"
+kind = "intentional"
+title = "公开 wght 轴改用 MiSans/Xiaomi 域（150-700，默认 330）并双层标定"
+basis = "HyperOS 以全局 10 档表（150/200/250/305/340/400/480/540/630/700，MiSans 标定）直接作为 wght 轴坐标下发；故公开轴取同一域，思源层与 Geist 层分别按笔画标定（西文笔画 ≈ 1.05 × 中文笔画），低端不再落到发丝级，OS/2.usWeightClass 仍按规范字重类写入。"
+
+[xiaomi]
+# MIUI/HyperOS 可变字体主题的 10 档字重表（必须恰好 10 个值，系统 checkFontVarWeight 才采用主题自带表）
+font_weight_table = [150, 200, 250, 305, 340, 400, 480, 540, 630, 700]
+theme_font_entry = "Roboto-Regular.ttf"
+title = "Sergio Sans SC"
+description = "Sergio Sans SC 可变字体（Geist + 思源黑体 SC + Inter 兜底）；MiSans 同域 150-700 十档字重。"

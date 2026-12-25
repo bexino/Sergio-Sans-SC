@@ -1,0 +1,125 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  vf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        style: [upright, italic]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: 安装依赖
+        run: |
+          python -m venv .ci-venv
+          .ci-venv/bin/python -m pip install --disable-pip-version-check --no-input --require-hashes -r requirements.lock
+      - name: 缓存固定来源
+        uses: actions/cache@v4
+        with:
+          path: .build-cache/work/source-archives
+          key: sources-${{ hashFiles('sergio/spec.toml') }}
+      - name: 构建 VF（base / ${{ matrix.style }}）
+        run: |
+          .ci-venv/bin/python -E -s -X utf8 -m sergio build vf \
+            --variants base --styles ${{ matrix.style }} \
+            --jobs 1 --out dist/fonts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vf-${{ matrix.style }}
+          path: dist/fonts/variable
+          if-no-files-found: error
+
+  publish:
+    needs: vf
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: 安装依赖
+        run: |
+          python -m venv .ci-venv
+          .ci-venv/bin/python -m pip install --disable-pip-version-check --no-input --require-hashes -r requirements.lock
+      - name: 缓存固定来源与 OTS
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build-cache/work/source-archives
+            .build-cache/ots
+          key: sources-ots-${{ hashFiles('sergio/spec.toml') }}
+      - name: 取回 VF 产物
+        uses: actions/download-artifact@v4
+        with:
+          pattern: vf-*
+          path: dist/fonts/variable
+          merge-multiple: true
+      - name: 规则检查 + OTS + FreeType 扫描
+        run: |
+          .ci-venv/bin/python -E -s -X utf8 -m sergio check \
+            --fonts-root dist/fonts --scope vf --ft-mode fast --ots --write-gate \
+            --report dist/check-report.json
+      - name: 打包确定性 VF ZIP 与小米 MTZ
+        run: |
+          .ci-venv/bin/python -E -s -X utf8 -m sergio package --fonts-root dist/fonts --dist dist/release
+      - name: 自动打 tag
+        run: |
+          set -e
+          VER=$(.ci-venv/bin/python -c "from sergio.spec import load_spec; print(load_spec().version)")
+          TAG="v${VER}"
+          if git ls-remote --tags origin | grep -q "refs/tags/${TAG}$"; then
+            echo "tag ${TAG} 已存在，复用"
+          else
+            git config user.name 'sergio-bot'
+            git config user.email 'sergio-bot@users.noreply.github.com'
+            git tag -a "${TAG}" -m "Sergio Sans SC ${TAG#v}"
+            git push origin "refs/tags/${TAG}"
+            echo "已创建 tag ${TAG}"
+          fi
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+      - name: 发布 GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="${TAG}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/release/*.zip dist/release/*.mtz dist/release/SHA256SUMS.txt dist/release/release-manifest.json --clobber
+          else
+            gh release create "$TAG" dist/release/*.zip dist/release/*.mtz dist/release/SHA256SUMS.txt dist/release/release-manifest.json \
+              --title "Sergio Sans SC ${TAG#v}" --notes-file dist/release/RELEASE_NOTES.md --latest
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-packages
+          path: |
+            dist/release
+            dist/check-report.json
+          if-no-files-found: warn

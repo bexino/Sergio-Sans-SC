@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: 安装哈希锁定依赖
+        run: |
+          python -m venv .ci-venv
+          .ci-venv/bin/python -m pip install --disable-pip-version-check --no-input --require-hashes -r requirements.lock
+          .ci-venv/bin/python -m pip check
+      - name: 校验环境与锁文件
+        run: .ci-venv/bin/python -E -s -X utf8 -m sergio env
+      - name: 运行单元测试
+        run: .ci-venv/bin/python -E -s -X utf8 -m unittest discover -s tests -v
+
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: 安装哈希锁定依赖
+        run: |
+          python -m venv .ci-venv
+          .ci-venv/bin/python -m pip install --disable-pip-version-check --no-input --require-hashes -r requirements.lock
+      - name: 缓存固定来源
+        uses: actions/cache@v4
+        with:
+          path: .build-cache/work/source-archives
+          key: sources-${{ hashFiles('sergio/spec.toml') }}
+      - name: 冒烟构建 SC Regular VF
+        run: |
+          .ci-venv/bin/python -E -s -X utf8 -m sergio build vf --variants base --styles upright --subset smoke --jobs 1 --out .build-cache/runs/smoke
+      - name: 冒烟规则检查
+        run: |
+          .ci-venv/bin/python -E -s -X utf8 -m sergio check --fonts-root .build-cache/runs/smoke --variants base --scope vf --subset smoke --ots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: .build-cache/runs/smoke/check-report.json
