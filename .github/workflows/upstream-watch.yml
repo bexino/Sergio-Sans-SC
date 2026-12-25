@@ -1,0 +1,63 @@
+name: Upstream Watch
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      changed: ${{ steps.detect.outputs.changed }}
+      summary: ${{ steps.detect.outputs.summary }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: 安装依赖
+        run: |
+          python -m venv .ci-venv
+          .ci-venv/bin/python -m pip install --disable-pip-version-check --no-input --require-hashes -r requirements.lock
+      - name: 检测上游漂移并改写 pin
+        id: detect
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .ci-venv/bin/python -E -s -X utf8 tools/watch_upstream.py
+      - name: 缓存固定来源
+        if: steps.detect.outputs.changed == 'true'
+        uses: actions/cache@v4
+        with:
+          path: .build-cache/work/source-archives
+          key: sources-${{ hashFiles('sergio/spec.toml') }}
+      - name: 新来源冒烟门禁
+        if: steps.detect.outputs.changed == 'true'
+        run: |
+          set -e
+          .ci-venv/bin/python -E -s -X utf8 -m sergio build vf --variants base --styles upright --subset smoke --jobs 1 --out .build-cache/runs/watch
+          .ci-venv/bin/python -E -s -X utf8 -m sergio check --fonts-root .build-cache/runs/watch --variants base --scope vf --subset smoke
+      - name: 提交并触发发布
+        if: steps.detect.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name 'sergio-bot'
+          git config user.email 'sergio-bot@users.noreply.github.com'
+          git add sergio/spec.toml
+          git commit -m "chore: 上游字体更新并同步 pin（${{ steps.detect.outputs.summary }}）"
+          git push
+          gh workflow run release.yml --ref main
+      - name: 输出巡检结果
+        run: echo "${{ steps.detect.outputs.summary }}"
