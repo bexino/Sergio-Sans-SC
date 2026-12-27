@@ -1,4 +1,33 @@
-Copyright (c) 2015-2025, Renzhi Li (aka. Belleve Invis, belleve@typeof.net), with Reserved Font Name 'Source' (see NOTICE.md for full third-party copyright notices).
+Sergio Sans SC
+
+Modifications for Sergio Sans SC:
+Copyright (c) 2026, bexino (Sergio Sans SC Project).
+
+Sergio Sans SC is a modified version (derivative work) of Source Han Sans (SC),
+Geist and Inter. The copyright notices and Reserved Font Name declarations of
+the upstream components are retained below, as required by the SIL Open Font
+License, Version 1.1:
+
+  - Source Han Sans: Copyright 2014-2025 Adobe (http://www.adobe.com/), with
+    Reserved Font Name 'Source'. Source is a trademark of Adobe in the United
+    States and/or other countries.
+  - Geist: Copyright (c) 2023 Vercel, in collaboration with basement.studio.
+  - Inter: Copyright (c) 2016 The Inter Project Authors
+    (https://github.com/rsms/inter).
+  - Sarasa Gothic (build pipeline basis): Copyright (c) 2015-2025, Renzhi Li
+    (aka. Belleve Invis, belleve@typeof.net). Portions Copyright (c) 2012
+    Google Inc.
+
+Reserved Font Name scope:
+
+  - 'Source' is a Reserved Font Name declared by Adobe for Source Han Sans
+    only. This Modified Version is distributed under the family name
+    "Sergio Sans SC" (PostScript name prefix "Sergio-Sans-SC") and does not
+    use the Reserved Font Name 'Source'.
+  - No Reserved Font Name is declared for Sergio Sans SC.
+  - Geist and Inter declare no Reserved Font Name.
+  - Sergio Sans SC is not an official release of Adobe, Vercel, the Inter
+    Project Authors, or the Sarasa Gothic project.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

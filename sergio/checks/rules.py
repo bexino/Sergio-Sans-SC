@@ -142,8 +142,9 @@ def _check_structure(font: TTFont, path: Path, res: CheckResult, spec: Spec, v, 
     res.metrics["glyph_count"] = glyph_count
     res.require(glyph_count <= MAX_GLYPHS, f"字形数 {glyph_count} 超过安全上限 {MAX_GLYPHS}")
     res.require(font["head"].unitsPerEm == 1000, f"UPM 应为 1000，实际 {font['head'].unitsPerEm}")
+    # head.fontRevision 是 Fixed 16.16，读回为浮点时存在 1/65536 的量化误差（如 1.0001 -> 1.0001068）。
     res.require(
-        abs(font["head"].fontRevision - spec.font_revision()) < 1e-6,
+        round(font["head"].fontRevision * 65536) == round(spec.font_revision() * 65536),
         f"head.fontRevision 应为 {spec.font_revision()}，实际 {font['head'].fontRevision}",
     )
     res.require(

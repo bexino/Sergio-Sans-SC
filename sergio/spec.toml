@@ -2,13 +2,13 @@
 # 构建、验证、打包与文档表格均从此文件读取，不手工分头维护。
 
 [project]
-version = "1.0.0"
+version = "1.0.1"
 previous_version = "1.0.0"
 vendor_id = "SERG"
 # 固定写入 head.modified 的默认时间（可用环境变量 SOURCE_DATE_EPOCH 覆盖）
 head_modified_utc = "2026-01-01T00:00:00Z"
 italic_angle = -9.4
-copyright = "Copyright (c) 2015-2025, Renzhi Li (aka. Belleve Invis, belleve@typeof.net). Portions Copyright (c) 2016 The Inter Project Authors. Portions © 2014-2025 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. Portions Copyright (c) 2012 Google Inc. Portions Copyright (c) 2024 Vercel, Inc. (Geist)."
+copyright = "Copyright (c) 2026 bexino (Sergio Sans SC Project). Portions Copyright (c) 2015-2025 Renzhi Li (aka. Belleve Invis, belleve@typeof.net). Portions Copyright (c) 2016 The Inter Project Authors. Portions Copyright 2014-2025 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. Source is a trademark of Adobe in the United States and/or other countries. Portions Copyright (c) 2012 Google Inc. Portions Copyright (c) 2023 Vercel, in collaboration with basement.studio (Geist)."
 license_description = "This Font Software is licensed under the SIL Open Font License, Version 1.1."
 license_url = "https://openfontlicense.org"
 source_only_legal_name_ids = [7, 8, 9, 10, 11]
