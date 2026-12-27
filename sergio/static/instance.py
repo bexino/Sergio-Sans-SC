@@ -377,6 +377,13 @@ def update_static_names(
     update_project_legal_names(font, spec)
     remove_mac_name_records(font)
     drop_foreign_family_names(font, spec)
+    # zh-CN 本地化家族名：静态沿用同一中文家族名，字重后缀保持英文风格
+    name_table = font["name"]
+    family_zh = variant.family_zh
+    legacy_zh = _legacy_family(family_zh, weight.name)
+    full_zh = family_zh if (weight.name == "Regular" and not italic) else f"{family_zh} {typo_style}"
+    for nid, val in ((1, legacy_zh), (4, full_zh), (16, family_zh)):
+        name_table.setName(val, nid, 3, 1, 0x0804)
     return {"static_family": typo_fam, "postscript_name": ps, "version_string": ver_str}
 
 

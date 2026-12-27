@@ -1,5 +1,7 @@
 # 构建
 
+[![English](https://img.shields.io/badge/lang-English-0C0C0C)](building.md)
+
 ## 环境与命令
 
 ```bash

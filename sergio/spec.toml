@@ -2,8 +2,8 @@
 # 构建、验证、打包与文档表格均从此文件读取，不手工分头维护。
 
 [project]
-version = "1.0.1"
-previous_version = "1.0.0"
+version = "1.0.2"
+previous_version = "1.0.1"
 vendor_id = "SERG"
 # 固定写入 head.modified 的默认时间（可用环境变量 SOURCE_DATE_EPOCH 覆盖）
 head_modified_utc = "2026-01-01T00:00:00Z"
@@ -88,6 +88,8 @@ position = { 200 = -185, 250 = -177, 330 = -169, 520 = -161, 630 = -157, 700 = -
 [variants.base]
 order = 0
 family = "Sergio Sans SC"
+# 中文名写入 name 表 zh-CN（0x0804）本地化记录，英文名与 PostScript 名不变
+family_zh = "切科黑体"
 ps_family = "Sergio-Sans-SC"
 file_prefix = "Sergio-Sans-SC"
 public_limit = [150, 330, 700]

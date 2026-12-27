@@ -13,3 +13,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 /build/
+
+# WorkBuddy 本地记忆与工作数据
+.workbuddy/

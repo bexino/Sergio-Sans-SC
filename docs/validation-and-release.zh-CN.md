@@ -1,5 +1,7 @@
 # 验证与发布
 
+[![English](https://img.shields.io/badge/lang-English-0C0C0C)](validation-and-release.md)
+
 ## 规则门禁（`sergio check`）
 
 全部为**自洽断言**，不读取任何上游静态成品：
@@ -12,9 +14,9 @@
   usMaxContext、ulUnicodeRange bit57、码页 bit31、xAvgCharWidth；
   nameID 25 等于家族 PostScript 前缀，且 nameID 1/4/6/16/25 不出现去空格的连写驼峰。
 - 码位：cmap 恰好 46290 项、无私用区、UVS 存在；特性烘焙按 `spec.latin.bake_features` 断言——
-  `ss05` 已烘焙（U+0049 指向 ss05 目标字形），`ss03` 未启用（U+006C 保持原版 l）。
+  `ss05` 已烘焙（U+0049 指向 ss05 目标字形）、`ss03` 未启用（U+006C 保持原版 l）。
   默认开启特性（`default_on_features`）：`ss11` 的 lookup 必须并入 `ccmp`。
-- OS/2.usWeightClass 按规范字重类断言（与公开轴坐标解耦）；fvar 轴区间 = `public_limit`（150/330/700），
+- `OS/2.usWeightClass` 按规范字重类断言（与公开轴坐标解耦）；fvar 轴区间 = `public_limit`（150/330/700），
   命名实例坐标 = 字重表 `base_value`。
 - 变分：fvar 仅 wght 且区间等于 variant.public_limit、avar 锚点、6 个命名实例、
   MVAR/HVAR、gvar 覆盖率、kern/mark/chws/tnum/vert 特性存在。
@@ -25,7 +27,7 @@
 
 - `check_ots`：OTS 消毒；
 - `scan_freetype_pedantic`：FreeType 严格模式全字形 × 字号扫描（`fast` 39 字号 / `full` 120 字号），
-  要求 0 执行中止；
+  要求 0 执行中止。
 
 ## 发布
 
@@ -54,4 +56,4 @@
 
 ## 版本号
 
-`version` 形如 `MAJOR.MINOR.PATCH`，`head.fontRevision` 写为 `MAJOR.MM` + `PP`（例：`1.2.3` → `1.0203`）。
+`version` 形如 `MAJOR.MINOR.PATCH`，`head.revision` 写为 `MAJOR.MM` + `PP`（例：`1.2.3` → `1.0203`）。

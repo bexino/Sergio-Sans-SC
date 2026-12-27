@@ -1,134 +1,265 @@
-[TOC]
+# Sergio Sans SC (切科黑体)
 
-# Sergio Sans SC
+![简体中文](https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-FF5200)
 
-## 简介
+![中文名 切科黑体](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E5%90%8D-%E5%88%87%E7%A7%91%E9%BB%91%E4%BD%93-0C0C0C)
 
-> 由更纱黑体 (`Sarasa Gothic`) 启发的中英混排字体族。
+![License: SIL OFL 1.1](https://img.shields.io/badge/license-SIL%20OFL%201.1-FF5200)
 
-### 组成
+![Release](https://img.shields.io/github/v/release/bexino/Sergio-Sans-SC?color=FF5200\&label=release)
 
-| 项目 | 字体 |
-|------|------|
-| 中文字体 | `Source Han Sans SC VF` |
-| 西文字体 | `Geist VF` |
-| 西文兜底字体（补充`Geist`未覆盖的码位） | `Inter VF` |
+![Variable font](https://img.shields.io/badge/format-variable%20font-0C0C0C)
 
-### 信息
+![Codepoints](https://img.shields.io/badge/codepoints-46%2C290-0C0C0C)
 
-| 项目 | 内容 |
-| --- | --- |
-| 家族 | `Sergio Sans SC` |
-| PostScript 前缀 | `Sergio-Sans-SC` |
-| 形式 | 可变字体（正体 + 斜体） |
-| 语言 | 简体中文（SC） |
+![Xiaomi HyperOS MTZ](https://img.shields.io/badge/Xiaomi-HyperOS%20MTZ-FF5200)
 
-## 字体细节
+![Sergio Sans SC](docs/assets/poster.png)
 
-### 字重轴
+**Sergio Sans SC** (Chinese name: **切科黑体**) is a free and open-source mixed-script typeface family for Simplified Chinese and Latin text, inspired by Sarasa Gothic. It combines Source Han Sans SC VF with Geist VF and an Inter VF fallback, and is distributed as a true variable font family (upright and italic) under the SIL Open Font License 1.1.
 
-| 项目 | 内容 |
-| --- | --- |
-| 公开 `wght` 轴 | **150–700** |
-| 默认 | **330** |
-| 兼容性 | 与小米 MiSans/HyperOS 的 10 档字重域一致 |
+## Composition
 
-### 命名实例
+| Role                                                       | Typeface                |
+| ---------------------------------------------------------- | ----------------------- |
+| Chinese                                                    | `Source Han Sans SC VF` |
+| Latin                                                      | `Geist VF`              |
+| Latin fallback (covers code points not present in `Geist`) | `Inter VF`              |
 
-| 样式名称 | 字重值 |
-|---------|--------|
-| ExtraLight | 200 |
-| Light | 250 |
-| Regular | 330 |
-| SemiBold | 520 |
-| Bold | 630 |
-| Heavy | 700 |
+## At a glance
 
-### 笔画标定
+| Item               | Value                            |
+| ------------------ | -------------------------------- |
+| Family             | `Sergio Sans SC` (切科黑体)          |
+| PostScript prefix  | `Sergio-Sans-SC`                 |
+| Format             | Variable font (upright + italic) |
+| Language           | Simplified Chinese (SC)          |
+| Public `wght` axis | 150–700 (default 330)            |
+| Code points        | 46,290                           |
+| License            | SIL Open Font License 1.1        |
 
-| 项目                 | 说明               |
-| -------------------- | ------------------ |
-| 西文笔画             | ≈ 1.05 × 中文笔画  |
-| `OS/2.usWeightClass` | 仍按规范字重类写入 |
+## Preview
 
-### 斜体
+![Weight axis: 150 to 700](docs/assets/weights.png)
 
-| 项目       | 说明                             |
-| ---------- | -------------------------------- |
-| 西文斜体   | 使用 Geist 真斜体轮廓            |
-| 中文斜体   | 由正体按 9.4° 剪切（与更纱一致） |
-| 正斜体对应 | 正斜体字形逐点对应               |
+![Upright and italic styles](docs/assets/styles.png)
 
-### 小米设备兼容
+## Download
 
-| 项   | 值   |
-| ---- | ---- |
-| `head` 包围盒 | - 裁到 hhea 的 descent/ascent（Android `includeFontPadding` 行高一致；<br />- 与小米 MiSans 同做法。 |
-| 构建发布 | 小米 `.mtz`主题包 |
+The examples below use version `1.0.2`. Replace the version number with the latest release shown on the [Releases page](https://github.com/bexino/Sergio-Sans-SC/releases).
 
-### 度量
+### Download commands
 
-| 项 | 值 |
-| --- | --- |
-| UPM | 1000 |
-| hhea | 969 / −241 / 0 |
-| typo | 968 / −241 / 0<br />（并置位 `USE_TYPO_METRICS`） |
-| win | 968 / 241 |
-| x-height / cap | 543 / 727（源自 Geist 整体 ×1.0245 光学缩放） |
+Using the GitHub CLI (Windows, macOS, and Linux):
 
-### 字体特性
+```bash
+gh release download --repo bexino/Sergio-Sans-SC --pattern "Sergio-Sans-SC-VF-*.zip"
+gh release download --repo bexino/Sergio-Sans-SC --pattern "Sergio-Sans-SC-MTZ-*.mtz"
+```
 
-#### Geist 特性
+Using `curl` (macOS and Linux):
 
-| Stylistic Sets 值 | Friendly Name | 描述 | 行为 |
-| --- | --- | --- | --- |
-| `ss05`  | `Alt I` | 替代大写 I | 默认生效 |
-| `ss11` | `Contextual brand styles` | 独立的 AI 中 I 变为 Alt I；<br />v1.0.0 等版本号里的 0 变为替代数字。 | 默认生效 |
+```bash
+VERSION=1.0.2
+curl -L -O "https://github.com/bexino/Sergio-Sans-SC/releases/download/v${VERSION}/Sergio-Sans-SC-VF-${VERSION}.zip"
+curl -L -O "https://github.com/bexino/Sergio-Sans-SC/releases/download/v${VERSION}/Sergio-Sans-SC-MTZ-${VERSION}.mtz"
+```
 
-#### 自建特性
+Using PowerShell (Windows):
 
-冒号`calt`：内建，位于数字之间时自动上移 102（对齐思源数字墨迹中心）。
+```powershell
+$Version = "1.0.2"
+Invoke-WebRequest -Uri "https://github.com/bexino/Sergio-Sans-SC/releases/download/v$Version/Sergio-Sans-SC-VF-$Version.zip" -OutFile "Sergio-Sans-SC-VF-$Version.zip"
+Invoke-WebRequest -Uri "https://github.com/bexino/Sergio-Sans-SC/releases/download/v$Version/Sergio-Sans-SC-MTZ-$Version.mtz" -OutFile "Sergio-Sans-SC-MTZ-$Version.mtz"
+```
 
-##### 码位覆盖
+## Installation
 
-| 项目 | 数值 |
-|------|------|
-| 码位总数 | 46290 个 |
-| `Source Han Sans` | 44250 |
-| `Geist` | 686 |
-| `Inter` 兜底 | 1354 |
-| 三源并集 | 去私用区 |
+### Windows
 
-##### 全角标点与破折号
+1. Extract the archive:
+   ```powershell
+   Expand-Archive -Path "Sergio-Sans-SC-VF-1.0.2.zip" -DestinationPath "Sergio-Sans-SC"
+   ```
+2. Select `Sergio-Sans-SC[wght].ttf` and `Sergio-Sans-SC-Italic[wght].ttf`, right-click, and choose **Install for all users**.
 
-| 特性 | 说明 |
-|------|------|
-| 破折号/省略号 | ccmp·locl·vert·vrt2 |
-| 竖排 3em 破折号 | 切分为三段 1em |
+### macOS
 
-### 已知限制
+```bash
+unzip -o Sergio-Sans-SC-VF-1.0.2.zip -d /tmp/sergio-sans-sc
+mkdir -p ~/Library/Fonts
+cp /tmp/sergio-sans-sc/*.ttf ~/Library/Fonts/
+```
 
-- 兜底层的 117 个组合符号（Mn/Me）没有 mark/mkmk 定位，与基字混排时依赖渲染器回退。
-- 仅简体中文：Source Han 的日/韩/台/港 `locl` 变体被摘除（否则超出 65535 GID 上限）。
-- 本地构建的静态与 VF 共用家族名，同时安装时由系统择一。
+The fonts are then available in Font Book and in all applications.
 
-## 发布产物
+### Linux
 
-| 类别 | 文件 |
-| --- | --- |
-| 可变字体 | `Sergio-Sans-SC[wght].ttf` |
-| 可变字体（斜体） | `Sergio-Sans-SC-Italic[wght].ttf` |
-| 小米 MTZ 主题包 | `Sergio-Sans-SC-MTZ-<version>.mtz` |
+```bash
+unzip -o Sergio-Sans-SC-VF-1.0.2.zip -d /tmp/sergio-sans-sc
+mkdir -p ~/.local/share/fonts/sergio-sans-sc
+cp /tmp/sergio-sans-sc/*.ttf ~/.local/share/fonts/sergio-sans-sc/
+fc-cache -f ~/.local/share/fonts
+fc-list : family | grep -i "Sergio Sans SC"
+```
 
-#### 静态字重和 Hinted 字体
+### Xiaomi HyperOS (MTZ)
 
-- 不随 Release 自动构建与发布；
-- 仓库保留构建脚本，需要时本地自行构建。
+1. Copy the theme package to the device:
+   ```bash
+   adb push Sergio-Sans-SC-MTZ-1.0.2.mtz /sdcard/Download/
+   ```
+2. On the device, open the `.mtz` file with the system Theme Manager (Themes) to import the theme, then apply the font.
 
-## 许可
+The package embeds the upright variable font, required preview images, and the 10-step `fontWeight` table shared with MiSans (150–700).
 
-字体按 SIL Open Font License 1.1 分发，见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)。
+### Web (CSS)
 
-## 开发文档
+```css
+@font-face {
+  font-family: "Sergio Sans SC";
+  src: url("Sergio-Sans-SC[wght].ttf") format("truetype");
+  font-weight: 150 700;
+  font-style: normal;
+}
 
-构建、验证与发布流程见 [docs/构建.md](docs/构建.md) 与 [docs/验证与发布.md](docs/验证与发布.md)。
+@font-face {
+  font-family: "Sergio Sans SC";
+  src: url("Sergio-Sans-SC-Italic[wght].ttf") format("truetype");
+  font-weight: 150 700;
+  font-style: italic;
+}
+```
+
+## Comparison
+
+| Item                            | Sergio Sans SC (切科黑体)                       | Sarasa Gothic           | MiSans                               |
+| ------------------------------- | ------------------------------------------- | ----------------------- | ------------------------------------ |
+| License                         | SIL OFL 1.1                                 | SIL OFL 1.1             | Free commercial, proprietary         |
+| Chinese base                    | Source Han Sans SC VF                       | Source Han Sans         | Xiaomi-led custom (Monotype / Hanyi) |
+| Latin base                      | Geist VF + Inter fallback                   | Inter / Iosevka         | MiSans Latin                         |
+| Weight system                   | `wght` 150–700, 6 named instances           | 5 static weights        | 10 weights + variable font           |
+| Italic                          | Geist true italic (Latin); 9.4° oblique CJK | Italic weights          | Not offered                          |
+| Coverage                        | 46,290 code points (SC)                     | SC, TC, HK, JP, KR, CL  | 29,608 characters                    |
+| Xiaomi HyperOS theme package    | Provided (`.mtz`)                           | Not provided            | Built-in system font                 |
+| Modification and redistribution | Permitted under OFL 1.1                     | Permitted under OFL 1.1 | Not permitted                        |
+
+![Comparison: Sergio Sans SC (切科黑体) vs. Sarasa Gothic vs. MiSans](docs/assets/comparison.png)
+
+## FAQ
+
+### Are combining marks positioned correctly?
+
+Not in all cases. The 117 combining marks (Mn/Me) in the Inter fallback layer have no `mark` or `mkmk` positioning. When they are set together with base characters, their placement depends on the text renderer's fallback behaviour.
+
+### Does Sergio Sans SC (切科黑体) support Traditional Chinese, Japanese, or Korean?
+
+No. Sergio Sans SC (切科黑体) supports Simplified Chinese (SC) only. The Japanese, Korean, Taiwan, and Hong Kong `locl` variants of Source Han Sans are removed, because retaining them would exceed the 65,535 GID limit.
+
+### Can the static weights and the variable font be installed at the same time?
+
+Not reliably. Locally built static weights and the variable font share the same family name, so the operating system selects only one of them when both are installed.
+
+## Font details
+
+### Weight axis
+
+| Item               | Value                                                       |
+| ------------------ | ----------------------------------------------------------- |
+| Public `wght` axis | **150–700**                                                 |
+| Default            | **330**                                                     |
+| Compatibility      | Matches the 10-step weight scale of Xiaomi MiSans / HyperOS |
+
+### Named instances
+
+| Style name | Weight value |
+| ---------- | ------------ |
+| ExtraLight | 200          |
+| Light      | 250          |
+| Regular    | 330          |
+| SemiBold   | 520          |
+| Bold       | 630          |
+| Heavy      | 700          |
+
+### Stroke calibration
+
+| Item                 | Description                                          |
+| -------------------- | ---------------------------------------------------- |
+| Latin stroke         | ≈ 1.05 × CJK stroke                                  |
+| `OS/2.usWeightClass` | Still written according to the standard weight class |
+
+### Italic
+
+| Item                          | Description                                                        |
+| ----------------------------- | ------------------------------------------------------------------ |
+| Latin italic                  | Geist true italic outlines                                         |
+| CJK italic                    | Upright outlines sheared at 9.4° (the same angle as Sarasa Gothic) |
+| Upright–italic correspondence | Glyph outlines correspond point for point                          |
+
+### Xiaomi compatibility
+
+| Item                | Value                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `head` bounding box | - Clamped to the hhea descent/ascent (consistent with Android `includeFontPadding` line height;<br />- The same approach as Xiaomi MiSans. |
+| Build and release   | Xiaomi `.mtz` theme package                                                                                                                |
+
+### Metrics
+
+| Item                  | Value                                                                  |
+| --------------------- | ---------------------------------------------------------------------- |
+| UPM                   | 1000                                                                   |
+| hhea                  | 969 / −241 / 0                                                         |
+| typo                  | 968 / −241 / 0<br />(with `USE_TYPO_METRICS` set)                      |
+| win                   | 968 / 241                                                              |
+| x-height / cap height | 543 / 727 (from Geist scaled overall ×1.0245 for optical compensation) |
+
+### Font features
+
+#### Geist features
+
+| Stylistic set | Friendly name             | Description                                                                                                     | Behaviour          |
+| ------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `ss05`        | `Alt I`                   | Alternate uppercase I                                                                                           | Enabled by default |
+| `ss11`        | `Contextual brand styles` | The I in an isolated AI becomes Alt I;<br />the 0 in version numbers such as v1.0.0 becomes an alternate digit. | Enabled by default |
+
+#### Built-in features
+
+Colon `calt`: built in; when a colon is placed between digits, it is automatically raised by 102 units (aligned with the ink centre of Source Han digits).
+
+#### Code point coverage
+
+| Item                       | Count                     |
+| -------------------------- | ------------------------- |
+| Total code points          | 46,290                    |
+| `Source Han Sans`          | 44,250                    |
+| `Geist`                    | 686                       |
+| `Inter` fallback           | 1,354                     |
+| Union of the three sources | Private Use Area excluded |
+
+#### Full-width punctuation and dashes
+
+| Feature            | Description                    |
+| ------------------ | ------------------------------ |
+| Em dash / ellipsis | ccmp · locl · vert · vrt2      |
+| Vertical 3 em dash | Split into three 1 em segments |
+
+## Release artifacts
+
+| Category                 | File                               |
+| ------------------------ | ---------------------------------- |
+| Variable font            | `Sergio-Sans-SC[wght].ttf`         |
+| Variable font (italic)   | `Sergio-Sans-SC-Italic[wght].ttf`  |
+| Xiaomi MTZ theme package | `Sergio-Sans-SC-MTZ-<version>.mtz` |
+
+#### Static weights and hinted fonts
+
+- Not built or published automatically with Releases.
+- The build scripts remain in the repository for local builds on demand.
+
+## License
+
+The fonts are distributed under the SIL Open Font License 1.1. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+
+## Development documentation
+
+For the build, validation, and release processes, see [docs/building.md](docs/building.md) and [docs/validation-and-release.md](docs/validation-and-release.md).

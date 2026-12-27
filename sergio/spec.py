@@ -30,6 +30,7 @@ class VariantSpec:
     id: str
     order: int
     family: str
+    family_zh: str
     ps_family: str
     file_prefix: str
     public_limit: tuple[int, int, int]
@@ -253,6 +254,7 @@ def load_spec(path: Path = SPEC_PATH) -> Spec:
             id=key,
             order=int(item["order"]),
             family=str(item["family"]),
+            family_zh=str(item.get("family_zh") or item["family"]),
             ps_family=str(item["ps_family"]),
             file_prefix=str(item["file_prefix"]),
             public_limit=tuple(int(x) for x in item["public_limit"]),

@@ -16,6 +16,7 @@ from ..env import head_modified_timestamp
 from ..spec import Spec, VariantSpec, load_spec
 
 LOCALIZED_FAMILY_NAME_IDS = frozenset({1, 2, 4, 16, 17})
+ZH_CN_LANG_ID = 0x0804
 
 
 def set_name_record(font: TTFont, name_id: int, value: str) -> None:
@@ -50,9 +51,20 @@ def drop_foreign_family_names(font: TTFont, spec: Spec) -> dict[str, int]:
     font["name"].names = [
         r
         for r in font["name"].names
-        if r.nameID not in LOCALIZED_FAMILY_NAME_IDS or r.platformID != 3 or r.langID == 0x0409
+        if r.nameID not in LOCALIZED_FAMILY_NAME_IDS
+        or r.platformID != 3
+        or r.langID in (0x0409, ZH_CN_LANG_ID)
     ]
     return {"foreign_family_names_removed": before - len(font["name"].names)}
+
+
+def set_zh_cn_family_names(font: TTFont, variant: VariantSpec, italic: bool) -> None:
+    """写入 zh-CN 本地化家族名（nameID 1/4/16），英文记录保持不变。"""
+    name_table = font["name"]
+    family_zh = variant.family_zh
+    full_zh = f"{family_zh} Italic" if italic else family_zh
+    for nid, val in ((1, family_zh), (4, full_zh), (16, family_zh)):
+        name_table.setName(val, nid, 3, 1, ZH_CN_LANG_ID)
 
 
 def _instance_names(variant: VariantSpec, weight_name: str, italic: bool) -> tuple[str, str]:
@@ -124,6 +136,7 @@ def update_vf_names(font: TTFont, variant: VariantSpec, italic: bool, spec: Spec
         update_fvar_instances(font, variant, italic, spec)
     removed_mac = remove_mac_name_records(font)
     removed_foreign = drop_foreign_family_names(font, spec)
+    set_zh_cn_family_names(font, variant, italic)
     return {"vf_family": family, "vf_version_string": ver_str, **removed_mac, **removed_foreign}
 
 

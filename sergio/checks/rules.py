@@ -237,6 +237,26 @@ def _check_names_and_os2(
     res.require(got[2] == expected_sub, f"nameID 2 应为 {expected_sub!r}，实际 {got[2]!r}")
     res.require(got[6] == expected_ps, f"nameID 6 应为 {expected_ps!r}，实际 {got[6]!r}")
     res.require(got[16] == v.family, f"nameID 16 应为 {v.family!r}，实际 {got[16]!r}")
+    zh_family = name.getName(1, 3, 1, 0x0804)
+    zh_full = name.getName(4, 3, 1, 0x0804)
+    zh_typo = name.getName(16, 3, 1, 0x0804)
+    res.require(
+        zh_family is not None and str(zh_family) == v.family_zh,
+        f"zh-CN nameID 1 应为 {v.family_zh!r}，实际 {zh_family!r}",
+    )
+    res.require(
+        zh_full is not None and str(zh_full).startswith(v.family_zh),
+        f"zh-CN nameID 4 应以 {v.family_zh!r} 开头，实际 {zh_full!r}",
+    )
+    res.require(
+        zh_typo is not None and str(zh_typo) == v.family_zh,
+        f"zh-CN nameID 16 应为 {v.family_zh!r}，实际 {zh_typo!r}",
+    )
+    res.metrics["names_zh_cn"] = {
+        1: str(zh_family) if zh_family is not None else None,
+        4: str(zh_full) if zh_full is not None else None,
+        16: str(zh_typo) if zh_typo is not None else None,
+    }
     res.require(name.getDebugName(0) == spec.copyright, "nameID 0 与规格版权声明不符")
     res.require(name.getDebugName(13) == spec.license_description, "nameID 13 许可证描述不符")
     res.require(name.getDebugName(14) == spec.license_url, "nameID 14 许可证链接不符")
