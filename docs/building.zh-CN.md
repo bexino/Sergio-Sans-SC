@@ -11,8 +11,9 @@ pip install --require-hashes -r requirements.lock
 python -m sergio env                              # 环境与锁文件校验
 python -m sergio build --subset smoke --variants base --styles upright   # 冒烟 VF
 python -m sergio build                            # 2 个发布用 VF（默认只构建 VF）
+python -m sergio build woff2                      # 由 VF 编译 2 个 WOFF2（build/fonts/webfonts）
 python -m sergio check --ots --ft-mode fast       # 规则 + OTS + FreeType 门禁
-python -m sergio package                          # 1 个确定性 VF ZIP + 1 个小米 MTZ 主题包
+python -m sergio package                          # 自动编译 WOFF2 + 1 个确定性 VF ZIP + 1 个小米 MTZ 主题包
 python -m sergio mtz                              # 只生成/核验小米 MTZ（build/vf/dist/*.mtz）
 ```
 
@@ -30,13 +31,19 @@ python -m sergio build hint                       # 12 个 hinted 静态（需 N
 | 工作流 | 触发 | 行为 |
 | --- | --- | --- |
 | `ci.yml` | push / PR | 单元测试 + SC Regular 冒烟 VF 构建 + 规则与 OTS 检查 |
-| `release.yml` | tag `v*` / 手动 | 矩阵构建 2 个 VF → 规则 + OTS + FreeType 检查 → 打包 VF ZIP + MTZ → 创建 Release（含 MTZ 附件） |
-| `upstream-watch.yml` | 每日定时 | 比对三个上游源摘要，变化时递增版本、提交并触发 `release.yml` |
+| `release.yml` | push `main` / tag `v*` / 手动 | 矩阵构建 2 个 VF → 规则 + OTS + FreeType 检查 → 自动编译 WOFF2 并打包 VF ZIP、MTZ 与独立 WOFF2 → 创建 Release（含 MTZ 与 WOFF2 附件，描述取自 `RELEASE_NOTES.md`） |
+| `upstream-watch.yml` | 每日定时 | 比对三个上游源摘要，变化时递增版本、提交并触发 `release.yml`（随之重新编译并发布 WOFF2） |
 
 ## 阶段
 
-`sergio build` 的阶段：`vf`（默认）→ `static` → `hint`。其中只有 `vf` 属于发布产物，
-`static` / `hint` 为可选的本地静态构建阶段，不随 Release 发布。三个阶段的构建脚本均保留。
+`sergio build` 的阶段：`vf`（默认）→ `woff2` → `static` → `hint`。其中 `vf` 与 `woff2` 属于发布产物，
+`static` / `hint` 为可选的本地静态构建阶段，不随 Release 发布。各阶段的构建脚本均保留。
+
+### WOFF2
+
+`sergio build woff2` 用 fontTools + Brotli 把 `variable/*.ttf` 压缩为 `<fonts-root>/webfonts/*.woff2`（同名，仅扩展名改为 `.woff2`），
+压缩后核对 WOFF2 头部与表目录与源 TTF 一致。`sergio package` 在打包前总是由已通过门禁的 VF 重新编译 WOFF2，
+确保每次 Release 的 WOFF2 与当前 VF 同步；WOFF2 同时打进 VF ZIP，并作为独立 `.woff2` 附件随 Release 发布。
 
 ### VF（单一真相源）
 

@@ -49,6 +49,7 @@
 ```bash
 gh release download --repo bexino/Sergio-Sans-SC --pattern "Sergio-Sans-SC-VF-*.zip"
 gh release download --repo bexino/Sergio-Sans-SC --pattern "Sergio-Sans-SC-MTZ-*.mtz"
+gh release download --repo bexino/Sergio-Sans-SC --pattern "*.woff2"
 ```
 
 使用 `curl`（macOS、Linux）：
@@ -57,6 +58,8 @@ gh release download --repo bexino/Sergio-Sans-SC --pattern "Sergio-Sans-SC-MTZ-*
 VERSION=1.0.2
 curl -L -O "https://github.com/bexino/Sergio-Sans-SC/releases/download/v${VERSION}/Sergio-Sans-SC-VF-${VERSION}.zip"
 curl -L -O "https://github.com/bexino/Sergio-Sans-SC/releases/download/v${VERSION}/Sergio-Sans-SC-MTZ-${VERSION}.mtz"
+curl -L -O "https://github.com/bexino/Sergio-Sans-SC/releases/download/v${VERSION}/Sergio-Sans-SC%5Bwght%5D.woff2"
+curl -L -O "https://github.com/bexino/Sergio-Sans-SC/releases/download/v${VERSION}/Sergio-Sans-SC-Italic%5Bwght%5D.woff2"
 ```
 
 使用 PowerShell（Windows）：
@@ -65,6 +68,8 @@ curl -L -O "https://github.com/bexino/Sergio-Sans-SC/releases/download/v${VERSIO
 $Version = "1.0.2"
 Invoke-WebRequest -Uri "https://github.com/bexino/Sergio-Sans-SC/releases/download/v$Version/Sergio-Sans-SC-VF-$Version.zip" -OutFile "Sergio-Sans-SC-VF-$Version.zip"
 Invoke-WebRequest -Uri "https://github.com/bexino/Sergio-Sans-SC/releases/download/v$Version/Sergio-Sans-SC-MTZ-$Version.mtz" -OutFile "Sergio-Sans-SC-MTZ-$Version.mtz"
+Invoke-WebRequest -Uri "https://github.com/bexino/Sergio-Sans-SC/releases/download/v$Version/Sergio-Sans-SC%5Bwght%5D.woff2" -OutFile "Sergio-Sans-SC[wght].woff2"
+Invoke-WebRequest -Uri "https://github.com/bexino/Sergio-Sans-SC/releases/download/v$Version/Sergio-Sans-SC-Italic%5Bwght%5D.woff2" -OutFile "Sergio-Sans-SC-Italic[wght].woff2"
 ```
 
 ## 安装
@@ -116,18 +121,22 @@ fc-list : family | grep -i "Sergio Sans SC"
 ```css
 @font-face {
   font-family: "Sergio Sans SC";
-  src: url("Sergio-Sans-SC[wght].ttf") format("truetype");
+  src: url("Sergio-Sans-SC[wght].woff2") format("woff2"),
+       url("Sergio-Sans-SC[wght].ttf") format("truetype");
   font-weight: 150 700;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Sergio Sans SC";
-  src: url("Sergio-Sans-SC-Italic[wght].ttf") format("truetype");
+  src: url("Sergio-Sans-SC-Italic[wght].woff2") format("woff2"),
+       url("Sergio-Sans-SC-Italic[wght].ttf") format("truetype");
   font-weight: 150 700;
   font-style: italic;
 }
 ```
+
+WOFF2 由每次 Release 的 VF 自动编译生成，既包含在 VF ZIP 内，也作为独立附件提供下载。
 
 ## 对比
 
@@ -157,6 +166,10 @@ fc-list : family | grep -i "Sergio Sans SC"
 ### 静态字重和可变字体可以同时安装吗？
 
 无法保证。本地构建的静态字重与可变字体共用同一家族名，同时安装时操作系统只会择一使用。
+
+### 静态字重和 Hinted 字体在哪里下载？
+
+静态字重和 Hinted 字体不随 Release 自动构建与发布；仓库保留构建脚本，需要时请本地自行构建。
 
 ## 字体细节
 
@@ -247,12 +260,11 @@ fc-list : family | grep -i "Sergio Sans SC"
 | --- | --- |
 | 可变字体 | `Sergio-Sans-SC[wght].ttf` |
 | 可变字体（斜体） | `Sergio-Sans-SC-Italic[wght].ttf` |
+| 网页字体（WOFF2） | `Sergio-Sans-SC[wght].woff2` |
+| 网页字体（WOFF2，斜体） | `Sergio-Sans-SC-Italic[wght].woff2` |
 | 小米 MTZ 主题包 | `Sergio-Sans-SC-MTZ-<version>.mtz` |
 
-#### 静态字重和 Hinted 字体
-
-- 不随 Release 自动构建与发布；
-- 仓库保留构建脚本，需要时本地自行构建。
+- WOFF2 网页字体在每次 Release 时由 VF 自动编译（同时打进 VF ZIP 并作为独立附件发布）。
 
 ## 许可
 

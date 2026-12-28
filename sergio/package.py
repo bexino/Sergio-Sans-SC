@@ -78,12 +78,19 @@ def _root_doc_members(project_root: Path) -> tuple[tuple[Path, str], ...]:
 
 
 def _variable_members(font_root: Path, spec: Spec, variant: str | None = None) -> tuple[tuple[Path, str], ...]:
+    from .woff2 import webfonts_dir
+
     vf_dir = font_root / "variable"
+    web_dir = webfonts_dir(font_root)
     variants = [variant] if variant else list(spec.variant_order)
     out: list[tuple[Path, str]] = []
     for key in variants:
         for italic in (False, True):
             p = vf_dir / spec.variable_filename(key, italic)
+            _check_safe_file(p, font_root)
+            out.append((p, p.name))
+        for italic in (False, True):
+            p = web_dir / spec.woff2_filename(key, italic)
             _check_safe_file(p, font_root)
             out.append((p, p.name))
     return tuple(out)
@@ -226,13 +233,19 @@ def package_release(
     project_root: Path | None = None,
     require_check_gate: bool = True,
     spec: Spec | None = None,
+    woff2_jobs: int = 1,
 ) -> dict[str, Any]:
-    """打包发布用 VF ZIP、MTZ 主题包、SHA256SUMS.txt、release-manifest.json 与 RELEASE_NOTES.md，并执行只读核验。"""
+    """打包发布用 VF ZIP、MTZ 主题包、WOFF2 网页字体、SHA256SUMS.txt、release-manifest.json 与 RELEASE_NOTES.md，并执行只读核验。
+
+    打包前总是由当前已通过门禁的 VF 自动重新编译 WOFF2，确保 Release 产物与 VF 同步。
+    """
     from .mtz import build_mtz, mtz_filename, verify_mtz
+    from .woff2 import compile_webfonts, webfonts_dir
 
     spec = spec or load_spec()
     if require_check_gate:
         verify_check_gate(font_root, spec)
+    compile_webfonts(font_root, spec, jobs=woff2_jobs, force=True)
     plans = build_package_plans(font_root, spec, project_root=project_root)
     dist_dir = dist_dir.resolve()
     dist_dir.mkdir(parents=True, exist_ok=True)
@@ -244,7 +257,28 @@ def package_release(
     verify_mtz(dist_dir / mtz_filename(spec), spec, font_root=font_root)
     pkg_records.sort(key=lambda r: r["filename"])
 
+    # WOFF2 同时作为独立附件随 Release 发布，便于网页直接引用。
+    # 独立附件放在 dist/release/webfonts/ 子目录，规避 gh release 把文件名里的 [wght] 当作通配符。
+    asset_records: list[dict[str, Any]] = []
+    asset_dir = dist_dir / "webfonts"
+    asset_dir.mkdir(parents=True, exist_ok=True)
+    for key in spec.variant_order:
+        for italic in (False, True):
+            src = webfonts_dir(font_root) / spec.woff2_filename(key, italic)
+            dst = asset_dir / src.name
+            tmp = dst.with_name(dst.name + ".writing")
+            tmp.write_bytes(src.read_bytes())
+            atomic_replace_path(tmp, dst)
+            asset_records.append({
+                "filename": dst.name,
+                "path": f"webfonts/{dst.name}",
+                "size": dst.stat().st_size,
+                "sha256": sha256_file(dst),
+            })
+    asset_records.sort(key=lambda r: r["filename"])
+
     sums_lines = [f"{r['sha256']}  {r['filename']}" for r in pkg_records]
+    sums_lines += [f"{r['sha256']}  {r['filename']}" for r in asset_records]
     sums_bytes = ("\n".join(sums_lines) + "\n").encode("utf-8")
     sums_tmp = dist_dir / "SHA256SUMS.txt.writing"
     sums_tmp.write_bytes(sums_bytes)
@@ -254,15 +288,17 @@ def package_release(
         "version": spec.version,
         "tag": f"v{spec.version}",
         "package_count": len(pkg_records),
+        "asset_count": len(asset_records),
         "elapsed_sec": round(time.perf_counter() - t0, 2),
         "sha256sums_sha256": hashlib.sha256(sums_bytes).hexdigest(),
         "packages": pkg_records,
+        "assets": asset_records,
     }
     man_tmp = dist_dir / "release-manifest.json.writing"
     man_tmp.write_bytes((json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     atomic_replace_path(man_tmp, dist_dir / "release-manifest.json")
 
-    notes = _render_release_notes(spec, pkg_records)
+    notes = _render_release_notes(spec, pkg_records, asset_records, project_root=project_root)
     notes_tmp = dist_dir / "RELEASE_NOTES.md.writing"
     notes_tmp.write_bytes(notes.encode("utf-8"))
     atomic_replace_path(notes_tmp, dist_dir / "RELEASE_NOTES.md")
@@ -271,41 +307,26 @@ def package_release(
     return manifest
 
 
-def _render_release_notes(spec: Spec, records: list[dict[str, Any]]) -> str:
-    families = " / ".join(spec.family(key) for key in spec.variant_order)
-    lines = [
-        f"# {families} {spec.version}",
-        "",
-        "西文 Geist VF（光学缩放 1.0245、烘焙 ss05 替代大写 I、自建 calt 冒号居中）"
-        " + Source Han Sans SC VF + Inter VF 兜底；单一可变字体真相源。",
-        "",
-        "## 产物",
-        "",
-        f"- 家族：{families}",
-        "- 每个家族 2 个 VF（正体 + 斜体）；单字重静态由仓库脚本本地构建，不随 Release 发布",
-        f"- 共 {2 * len(spec.variant_order)} 个 VF；发布附件 = 1 个确定性 VF ZIP + 1 个小米 MTZ 主题包（`{spec.variant('base').file_prefix}-MTZ-{spec.version}.mtz`）",
-        "",
-        "## 字重",
-        "",
-    ]
-    for key in spec.variant_order:
-        values = "/".join(str(v) for _w, v in spec.weight_table(key))
-        lines.append(f"- {spec.family(key)}：{values}")
-    lines += [
-        "",
-        "## 校验",
-        "",
-        "每个 ZIP 附 SHA256，见 `SHA256SUMS.txt` 与 `release-manifest.json`。",
-        "",
-        "## 打包",
-        "",
-        "| 文件 | SHA-256 前 12 位 | 成员数 |",
-        "| --- | --- | --- |",
-    ]
-    for rec in records:
-        lines.append(f"| {rec['filename']} | {rec['sha256'][:12]} | {rec.get('member_count', 0)} |")
-    lines.append("")
-    return "\n".join(lines)
+RELEASE_NOTES_TEMPLATE = "RELEASE_NOTES.md"
+
+
+def _render_release_notes(
+    spec: Spec,
+    records: list[dict[str, Any]],
+    assets: list[dict[str, Any]] | None = None,
+    *,
+    project_root: Path | None = None,
+) -> str:
+    """按仓库根目录 RELEASE_NOTES.md 模板原样生成 Release 描述（仅替换版本占位符）。
+
+    模板是 Release 描述的唯一维护处；每次发布沿用同一份文案，直到手动修改该文件。
+    """
+    proot = (project_root or repo_root()).resolve()
+    template = proot / RELEASE_NOTES_TEMPLATE
+    if not template.is_file():
+        raise FileNotFoundError(f"缺少 Release 描述模板：{template}")
+    text = template.read_text(encoding="utf-8")
+    return text.replace("{{version}}", spec.version).replace("{{tag}}", f"v{spec.version}")
 
 
 def verify_release_packages(dist_dir: Path) -> dict[str, Any]:
@@ -324,7 +345,8 @@ def verify_release_packages(dist_dir: Path) -> dict[str, Any]:
         digest, fname = line.split("  ", 1)
         sums_map[fname] = digest
 
-    expected_files = {p["filename"] for p in manifest["packages"]}
+    assets = manifest.get("assets", [])
+    expected_files = {p["filename"] for p in manifest["packages"]} | {a["filename"] for a in assets}
     if set(sums_map) != expected_files:
         raise ValueError("SHA256SUMS.txt 与 release-manifest.json 包列表不一致")
 
@@ -346,4 +368,18 @@ def verify_release_packages(dist_dir: Path) -> dict[str, Any]:
                 data = zf.read(m["name"])
                 if hashlib.sha256(data).hexdigest() != m["sha256"]:
                     raise ValueError(f"ZIP 内部成员损坏：{fname}::{m['name']}")
-    return {"verified_packages": len(manifest["packages"]), "version": manifest["version"]}
+    for asset in assets:
+        fname = asset["filename"]
+        apath = dist_dir / asset.get("path", f"webfonts/{fname}")
+        if not apath.is_file():
+            raise FileNotFoundError(f"缺少独立附件：{fname}")
+        actual_sha = sha256_file(apath)
+        if actual_sha != asset["sha256"] or actual_sha != sums_map[fname]:
+            raise ValueError(f"附件摘要不匹配：{fname}")
+        if apath.stat().st_size != asset["size"]:
+            raise ValueError(f"附件大小不匹配：{fname}")
+    return {
+        "verified_packages": len(manifest["packages"]),
+        "verified_assets": len(assets),
+        "version": manifest["version"],
+    }

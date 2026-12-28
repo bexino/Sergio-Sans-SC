@@ -72,6 +72,8 @@ class SpecModelTest(unittest.TestCase):
         self.assertEqual(self.spec.ps_family("base"), "Sergio-Sans-SC")
         self.assertEqual(self.spec.variable_filename("base", False), "Sergio-Sans-SC[wght].ttf")
         self.assertEqual(self.spec.variable_filename("base", True), "Sergio-Sans-SC-Italic[wght].ttf")
+        self.assertEqual(self.spec.woff2_filename("base", False), "Sergio-Sans-SC[wght].woff2")
+        self.assertEqual(self.spec.woff2_filename("base", True), "Sergio-Sans-SC-Italic[wght].woff2")
         self.assertEqual(self.spec.static_filename("base", "Regular", False), "Sergio-Sans-SC-Regular.ttf")
         self.assertEqual(self.spec.static_filename("base", "Regular", True), "Sergio-Sans-SC-Italic.ttf")
         self.assertEqual(self.spec.static_filename("base", "SemiBold", True), "Sergio-Sans-SC-SemiBoldItalic.ttf")

@@ -31,12 +31,22 @@
 
 ## 发布
 
-`release.yml` 在 tag `v*` 或手动触发时执行：
+`release.yml` 在推送到 `main`、推送 tag `v*` 或手动触发时执行：
 
 1. 2 个 VF（base 家族 × 正/斜，矩阵作业）；
 2. `sergio check --scope vf --ft-mode fast --ots --write-gate`；
-3. `sergio package` 生成 1 个确定性 VF ZIP + 1 个小米 MTZ 主题包 + `SHA256SUMS.txt` + `release-manifest.json` + `RELEASE_NOTES.md`；
-4. 自动打 tag `v<version>` 并 `gh release create` 上传全部产物（ZIP、MTZ、清单文件）。
+3. `sergio package --woff2-jobs 2` 由已通过门禁的 VF 自动重新编译 WOFF2，生成 1 个确定性 VF ZIP（含 TTF + WOFF2）、1 个小米 MTZ 主题包、2 个独立 `.woff2` 附件、`SHA256SUMS.txt`、`release-manifest.json` 与 `RELEASE_NOTES.md`；
+4. 自动打 tag `v<version>` 并 `gh release create` 上传全部产物（ZIP、MTZ、WOFF2、清单文件；已存在的 Release 则 `gh release upload --clobber` 覆盖更新）。
+
+GitHub Release 描述按仓库根目录的 `RELEASE_NOTES.md` 模板原样生成（只替换 `{{version}}` / `{{tag}}` 占位符）；需要修改描述时直接改这个文件。
+
+### WOFF2 网页字体
+
+`sergio build woff2`（以及 `sergio package` 自动执行）用 fontTools + Brotli 把 `variable/*.ttf` 压缩为 `webfonts/*.woff2`：
+
+- 文件名沿用 VF 主名（`Sergio-Sans-SC[wght].woff2`、`Sergio-Sans-SC-Italic[wght].woff2`）；
+- 压缩后核对 WOFF2 头部与表目录与源 TTF 一致（签名、长度、sfnt flavor、表数量与表标签；WOFF2 编码会丢弃 `DSIG`）；
+- 每次 Release 都由已通过检查的 VF 重新编译 WOFF2，打进 VF ZIP 并作为独立附件发布，记录在 `release-manifest.json` 的 `assets` 与 `SHA256SUMS.txt` 中。
 
 ### 小米 MTZ 主题包
 

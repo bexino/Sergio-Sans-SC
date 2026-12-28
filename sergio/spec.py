@@ -181,6 +181,10 @@ class Spec:
         prefix = self.variant(variant).file_prefix
         return f"{prefix}-Italic[wght].ttf" if italic else f"{prefix}[wght].ttf"
 
+    def woff2_filename(self, variant: str, italic: bool) -> str:
+        """WOFF2 网页字体文件名：与 VF 同名，仅扩展名改为 .woff2。"""
+        return self.variable_filename(variant, italic).removesuffix(".ttf") + ".woff2"
+
     def static_filename(self, variant: str, weight_name: str, italic: bool) -> str:
         prefix = self.variant(variant).file_prefix
         w = self.base_weight(weight_name).name

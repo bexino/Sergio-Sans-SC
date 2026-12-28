@@ -34,9 +34,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_build = sub.add_parser(
         "build",
-        help="构建 VF（默认）；static/hint 为可选本地静态阶段，不随 Release 发布",
+        help="构建 VF（默认）与 WOFF2；static/hint 为可选本地静态阶段，不随 Release 发布",
     )
-    p_build.add_argument("stage", nargs="?", default="vf", choices=["vf", "static", "hint", "all"])
+    p_build.add_argument("stage", nargs="?", default="vf", choices=["vf", "woff2", "static", "hint", "all"])
     p_build.add_argument("--variants", default=None, help="base（默认全部）")
     p_build.add_argument("--styles", default="upright,italic", help="upright,italic")
     p_build.add_argument("--weights", default=None, help="ExtraLight,Light,Regular,SemiBold,Bold,Heavy")
@@ -61,9 +61,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_check.add_argument("--report", default=None)
     p_check.set_defaults(func=_cmd_check)
 
-    p_pkg = sub.add_parser("package", help="打包发布用 VF ZIP + 小米 MTZ（确定性）")
+    p_pkg = sub.add_parser("package", help="打包发布用 VF ZIP + 小米 MTZ + WOFF2（确定性）")
     p_pkg.add_argument("--fonts-root", default=None)
     p_pkg.add_argument("--dist", default=None)
+    p_pkg.add_argument("--woff2-jobs", type=int, default=1, help="WOFF2 并行编译进程数")
     p_pkg.add_argument("--no-gate", action="store_true", help="跳过检查门标记校验")
     p_pkg.set_defaults(func=_cmd_package)
 
@@ -104,6 +105,12 @@ def _cmd_build(args: argparse.Namespace, spec) -> int:
     if args.stage in ("vf", "all"):
         print(f"[build] VF: variants={variants} styles={styles} subset={args.subset}", flush=True)
         build_vfs(variants, styles, out_root, work_root=work_root, subset_mode=args.subset, jobs=args.jobs, spec=spec)
+    if args.stage in ("woff2", "all"):
+        from .woff2 import compile_webfonts
+
+        print(f"[build] WOFF2: jobs={args.jobs}", flush=True)
+        for rec in compile_webfonts(out_root, spec, jobs=args.jobs, force=True):
+            print(f"  {rec['filename']}  {rec['source_size']} -> {rec['size']} bytes  ({rec['elapsed_sec']}s)", flush=True)
     if args.stage in ("static", "all"):
         print(f"[build] unhinted 静态: variants={variants} weights={weights}", flush=True)
         build_unhinted_statics(out_root, out_root, variants, styles, weights, jobs=args.jobs, spec=spec)
@@ -231,7 +238,8 @@ def _cmd_package(args: argparse.Namespace, spec) -> int:
     root = Path(args.fonts_root).resolve() if args.fonts_root else _fonts_root(args)
     dist = Path(args.dist).resolve() if args.dist else root / "dist"
     summary = package_release(
-        root, dist, project_root=repo_root(), require_check_gate=not args.no_gate, spec=spec
+        root, dist, project_root=repo_root(), require_check_gate=not args.no_gate, spec=spec,
+        woff2_jobs=args.woff2_jobs,
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0

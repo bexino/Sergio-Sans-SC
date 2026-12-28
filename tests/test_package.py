@@ -13,9 +13,12 @@ from sergio.spec import load_spec
 def _populate(root: Path, spec) -> None:
     vf_dir = root / "variable"
     vf_dir.mkdir(parents=True, exist_ok=True)
+    web_dir = root / "webfonts"
+    web_dir.mkdir(parents=True, exist_ok=True)
     for key in spec.variant_order:
         for italic in (False, True):
             (vf_dir / spec.variable_filename(key, italic)).write_bytes(b"vf-" + key.encode())
+            (web_dir / spec.woff2_filename(key, italic)).write_bytes(b"woff2-" + key.encode())
 
 
 class PackageTest(unittest.TestCase):
@@ -55,9 +58,19 @@ class PackageTest(unittest.TestCase):
                 ]
             ),
         )
-        # 文档成员：LICENSE.txt / NOTICE.md / README.md
-        docs = [n for _p, n in plan.members if not n.endswith(".ttf")]
+        # 文档成员：LICENSE.txt / NOTICE.md / README.md；字体成员：TTF + WOFF2
+        docs = [n for _p, n in plan.members if not n.endswith((".ttf", ".woff2"))]
         self.assertEqual(sorted(docs), ["LICENSE.txt", "NOTICE.md", "README.md"])
+        web = [n for _p, n in plan.members if n.endswith(".woff2")]
+        self.assertEqual(
+            sorted(web),
+            sorted(
+                [
+                    self.spec.woff2_filename("base", False),
+                    self.spec.woff2_filename("base", True),
+                ]
+            ),
+        )
 
     def test_zip_is_deterministic(self) -> None:
         plans = {p.filename: p for p in build_package_plans(self.root, self.spec, self.project)}
@@ -79,6 +92,22 @@ class PackageTest(unittest.TestCase):
     def test_missing_vf_member_raises(self) -> None:
         vf_dir = self.root / "variable"
         next(vf_dir.iterdir()).unlink()
+        with self.assertRaises(FileNotFoundError):
+            build_package_plans(self.root, self.spec, self.project)
+
+    def test_release_notes_template_is_used_verbatim(self) -> None:
+        from sergio.package import _render_release_notes
+
+        template = (self.project / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+        rendered = _render_release_notes(self.spec, [], [], project_root=self.project)
+        expected = template.replace("{{version}}", self.spec.version).replace("{{tag}}", f"v{self.spec.version}")
+        self.assertEqual(rendered, expected)
+        self.assertIn(f"v{self.spec.version}", rendered)
+        self.assertNotIn("{{", rendered)
+
+    def test_missing_woff2_member_raises(self) -> None:
+        web_dir = self.root / "webfonts"
+        next(web_dir.iterdir()).unlink()
         with self.assertRaises(FileNotFoundError):
             build_package_plans(self.root, self.spec, self.project)
 

@@ -16,3 +16,4 @@ Thumbs.db
 
 # WorkBuddy 本地记忆与工作数据
 .workbuddy/
+*.miora

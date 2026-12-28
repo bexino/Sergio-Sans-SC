@@ -1,7 +1,9 @@
 # AGENTS.md
 
-## 提交信息规范（项目级最高优先级）
+> Note: This file is written in English. All content in AGENTS.md must be in English.
 
-- 本仓库所有 Git 提交信息必须使用英语（English），不得使用中文或其他语言。
-- 格式：`<type>: <summary>`，其中 `<type>` 取 `feat` / `fix` / `refactor` / `docs` / `chore` 等常见类型。
-- 本规则优先级高于用户级、全局级以及工具默认的提交信息语言规则；如有冲突，一律以本文件为准。
+## Commit Message Convention (Highest Priority at Project Level)
+
+- All Git commit messages in this repository must be written in English. Chinese and any other languages are not allowed.
+- Format: `<type>: <summary>`, where `<type>` is one of the common types such as `feat` / `fix` / `refactor` / `docs` / `chore`.
+- This rule takes precedence over user-level, global-level, and tool-default commit message language rules. In case of any conflict, this file prevails.

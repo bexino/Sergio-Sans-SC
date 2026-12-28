@@ -33,12 +33,22 @@ Binary gates (`checks/binary.py`):
 
 ## Release
 
-`release.yml` runs on tag `v*` or manual dispatch:
+`release.yml` runs on push to `main`, tag `v*`, or manual dispatch:
 
 1. Build the 2 VFs (base family × upright/italic, matrix job);
 2. `sergio check --scope vf --ft-mode fast --ots --write-gate`;
-3. `sergio package` produces 1 deterministic VF ZIP + 1 Xiaomi MTZ theme package + `SHA256SUMS.txt` + `release-manifest.json` + `RELEASE_NOTES.md`;
-4. Automatically create tag `v<version>` and upload all artifacts (ZIP, MTZ, manifest files) with `gh release create`.
+3. `sergio package --woff2-jobs 2` auto-recompiles WOFF2 from the gated VFs and produces 1 deterministic VF ZIP (TTF + WOFF2), 1 Xiaomi MTZ theme package, 2 standalone `.woff2` assets, `SHA256SUMS.txt`, `release-manifest.json`, and `RELEASE_NOTES.md`;
+4. Automatically create tag `v<version>` and upload all artifacts (ZIP, MTZ, WOFF2, manifest files) with `gh release create` (or `gh release upload --clobber` for an existing release).
+
+The GitHub Release body is rendered verbatim from the repository-root `RELEASE_NOTES.md` template (only `{{version}}` / `{{tag}}` are substituted); edit that file to change the release description.
+
+### WOFF2 web fonts
+
+`sergio build woff2` (and automatically `sergio package`) compresses `variable/*.ttf` into `webfonts/*.woff2` using fontTools + Brotli:
+
+- The WOFF2 files keep the VF basenames (`Sergio-Sans-SC[wght].woff2`, `Sergio-Sans-SC-Italic[wght].woff2`);
+- After compression, the WOFF2 header and table directory are checked against the source TTF (signature, length, sfnt flavor, table count and tags; `DSIG` is dropped by WOFF2 encoding);
+- Every Release recompiles WOFF2 from the checked VFs, bundles them inside the VF ZIP, and attaches them as standalone assets listed under `assets` in `release-manifest.json` and in `SHA256SUMS.txt`.
 
 ### Xiaomi MTZ theme package
 

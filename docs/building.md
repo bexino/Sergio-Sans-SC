@@ -11,8 +11,9 @@ pip install --require-hashes -r requirements.lock
 python -m sergio env                              # Verify the environment and lock file
 python -m sergio build --subset smoke --variants base --styles upright   # Smoke-test VF
 python -m sergio build                            # The 2 release VFs (VF only by default)
+python -m sergio build woff2                      # Compile the 2 VFs to WOFF2 (build/fonts/webfonts)
 python -m sergio check --ots --ft-mode fast       # Rule, OTS, and FreeType gates
-python -m sergio package                          # 1 deterministic VF ZIP + 1 Xiaomi MTZ theme package
+python -m sergio package                          # Auto-compile WOFF2 + 1 deterministic VF ZIP + 1 Xiaomi MTZ
 python -m sergio mtz                              # Generate/verify only the Xiaomi MTZ (build/vf/dist/*.mtz)
 ```
 
@@ -30,12 +31,16 @@ The default output root is `build/fonts`; override it with `--out`.
 | Workflow | Trigger | Behaviour |
 | --- | --- | --- |
 | `ci.yml` | push / PR | Unit tests + smoke VF build for SC Regular + rule and OTS checks |
-| `release.yml` | tag `v*` / manual | Matrix build of the 2 VFs → rule, OTS, and FreeType checks → package the VF ZIP and MTZ → create a Release (including the MTZ asset) |
-| `upstream-watch.yml` | daily schedule | Compare the digests of the three upstream sources; on change, increment the version, commit, and trigger `release.yml` |
+| `release.yml` | push `main` / tag `v*` / manual | Matrix build of the 2 VFs → rule, OTS, and FreeType checks → auto-compile WOFF2 and package the VF ZIP, MTZ, and standalone WOFF2 → create a Release (including the MTZ and WOFF2 assets; body from `RELEASE_NOTES.md`) |
+| `upstream-watch.yml` | daily schedule | Compare the digests of the three upstream sources; on change, increment the version, commit, and trigger `release.yml` (which also rebuilds and republishes WOFF2) |
 
 ## Stages
 
-The stages of `sergio build` are: `vf` (default) → `static` → `hint`. Only `vf` produces release artifacts; `static` and `hint` are optional local static build stages and are not published with Releases. The build scripts for all three stages are retained.
+The stages of `sergio build` are: `vf` (default) → `woff2` → `static` → `hint`. `vf` and `woff2` produce release artifacts; `static` and `hint` are optional local static build stages and are not published with Releases. The build scripts for all stages are retained.
+
+### WOFF2
+
+`sergio build woff2` compresses `variable/*.ttf` into `<fonts-root>/webfonts/*.woff2` with fontTools + Brotli (same basename, `.woff2` extension). After compression, the WOFF2 header and table directory are verified against the source TTF. `sergio package` always recompiles WOFF2 from the gated VFs before packaging, so every Release publishes WOFF2 that matches the current VFs; the files are bundled inside the VF ZIP and also attached to the Release as standalone `.woff2` assets.
 
 ### VF (single source of truth)
 

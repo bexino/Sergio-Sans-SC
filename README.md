@@ -1,19 +1,12 @@
 # Sergio Sans SC (切科黑体)
 
 ![简体中文](https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-FF5200)
-
 ![中文名 切科黑体](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E5%90%8D-%E5%88%87%E7%A7%91%E9%BB%91%E4%BD%93-0C0C0C)
-
 ![License: SIL OFL 1.1](https://img.shields.io/badge/license-SIL%20OFL%201.1-FF5200)
-
 ![Release](https://img.shields.io/github/v/release/bexino/Sergio-Sans-SC?color=FF5200\&label=release)
-
 ![Variable font](https://img.shields.io/badge/format-variable%20font-0C0C0C)
-
 ![Codepoints](https://img.shields.io/badge/codepoints-46%2C290-0C0C0C)
-
 ![Xiaomi HyperOS MTZ](https://img.shields.io/badge/Xiaomi-HyperOS%20MTZ-FF5200)
-
 ![Sergio Sans SC](docs/assets/poster.png)
 
 **Sergio Sans SC** (Chinese name: **切科黑体**) is a free and open-source mixed-script typeface family for Simplified Chinese and Latin text, inspired by Sarasa Gothic. It combines Source Han Sans SC VF with Geist VF and an Inter VF fallback, and is distributed as a true variable font family (upright and italic) under the SIL Open Font License 1.1.
@@ -55,6 +48,7 @@ Using the GitHub CLI (Windows, macOS, and Linux):
 ```bash
 gh release download --repo bexino/Sergio-Sans-SC --pattern "Sergio-Sans-SC-VF-*.zip"
 gh release download --repo bexino/Sergio-Sans-SC --pattern "Sergio-Sans-SC-MTZ-*.mtz"
+gh release download --repo bexino/Sergio-Sans-SC --pattern "*.woff2"
 ```
 
 Using `curl` (macOS and Linux):
@@ -63,6 +57,8 @@ Using `curl` (macOS and Linux):
 VERSION=1.0.2
 curl -L -O "https://github.com/bexino/Sergio-Sans-SC/releases/download/v${VERSION}/Sergio-Sans-SC-VF-${VERSION}.zip"
 curl -L -O "https://github.com/bexino/Sergio-Sans-SC/releases/download/v${VERSION}/Sergio-Sans-SC-MTZ-${VERSION}.mtz"
+curl -L -O "https://github.com/bexino/Sergio-Sans-SC/releases/download/v${VERSION}/Sergio-Sans-SC%5Bwght%5D.woff2"
+curl -L -O "https://github.com/bexino/Sergio-Sans-SC/releases/download/v${VERSION}/Sergio-Sans-SC-Italic%5Bwght%5D.woff2"
 ```
 
 Using PowerShell (Windows):
@@ -71,6 +67,8 @@ Using PowerShell (Windows):
 $Version = "1.0.2"
 Invoke-WebRequest -Uri "https://github.com/bexino/Sergio-Sans-SC/releases/download/v$Version/Sergio-Sans-SC-VF-$Version.zip" -OutFile "Sergio-Sans-SC-VF-$Version.zip"
 Invoke-WebRequest -Uri "https://github.com/bexino/Sergio-Sans-SC/releases/download/v$Version/Sergio-Sans-SC-MTZ-$Version.mtz" -OutFile "Sergio-Sans-SC-MTZ-$Version.mtz"
+Invoke-WebRequest -Uri "https://github.com/bexino/Sergio-Sans-SC/releases/download/v$Version/Sergio-Sans-SC%5Bwght%5D.woff2" -OutFile "Sergio-Sans-SC[wght].woff2"
+Invoke-WebRequest -Uri "https://github.com/bexino/Sergio-Sans-SC/releases/download/v$Version/Sergio-Sans-SC-Italic%5Bwght%5D.woff2" -OutFile "Sergio-Sans-SC-Italic[wght].woff2"
 ```
 
 ## Installation
@@ -118,18 +116,22 @@ The package embeds the upright variable font, required preview images, and the 1
 ```css
 @font-face {
   font-family: "Sergio Sans SC";
-  src: url("Sergio-Sans-SC[wght].ttf") format("truetype");
+  src: url("Sergio-Sans-SC[wght].woff2") format("woff2"),
+       url("Sergio-Sans-SC[wght].ttf") format("truetype");
   font-weight: 150 700;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Sergio Sans SC";
-  src: url("Sergio-Sans-SC-Italic[wght].ttf") format("truetype");
+  src: url("Sergio-Sans-SC-Italic[wght].woff2") format("woff2"),
+       url("Sergio-Sans-SC-Italic[wght].ttf") format("truetype");
   font-weight: 150 700;
   font-style: italic;
 }
 ```
+
+WOFF2 files are compiled automatically from the release VFs during every Release and are attached both inside the VF ZIP and as standalone downloads.
 
 ## Comparison
 
@@ -159,6 +161,10 @@ No. Sergio Sans SC (切科黑体) supports Simplified Chinese (SC) only. The Jap
 ### Can the static weights and the variable font be installed at the same time?
 
 Not reliably. Locally built static weights and the variable font share the same family name, so the operating system selects only one of them when both are installed.
+
+### Where can I fetch the static weights and hinted fonts?
+
+The static weights and hinted fonts are not built or published automatically with Releases. The build scripts remain in the repository for local builds if you need it.
 
 ## Font details
 
@@ -249,12 +255,11 @@ Colon `calt`: built in; when a colon is placed between digits, it is automatical
 | ------------------------ | ---------------------------------- |
 | Variable font            | `Sergio-Sans-SC[wght].ttf`         |
 | Variable font (italic)   | `Sergio-Sans-SC-Italic[wght].ttf`  |
+| Web font (WOFF2)         | `Sergio-Sans-SC[wght].woff2`       |
+| Web font (WOFF2, italic) | `Sergio-Sans-SC-Italic[wght].woff2` |
 | Xiaomi MTZ theme package | `Sergio-Sans-SC-MTZ-<version>.mtz` |
 
-#### Static weights and hinted fonts
-
-- Not built or published automatically with Releases.
-- The build scripts remain in the repository for local builds on demand.
+- WOFF2 web fonts are compiled automatically from the VFs on every Release (also bundled inside the VF ZIP and attached as standalone assets).
 
 ## License
 
