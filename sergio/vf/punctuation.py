@@ -173,6 +173,149 @@ def _materialize_glyph_variations(font: TTFont, gname: str) -> list[tuple[dict[s
     return out
 
 
+def _materialized_point_deltas(
+    font: TTFont, glyph_name: str
+) -> list[tuple[dict[str, tuple[float, float, float]], list[tuple[int, int]]]]:
+    """读取字形全部 gvar 元组并物化隐含点，返回 (axes, 全点增量含 4 个幽灵点)。"""
+    if "gvar" not in font:
+        return []
+    raw_vars = font["gvar"].variations.get(glyph_name, [])
+    if not raw_vars:
+        return []
+    glyf = font["glyf"]
+    hmtx = font["hmtx"].metrics
+    vmtx = font["vmtx"].metrics if "vmtx" in font else None
+    coords, controls = glyf._getCoordinatesAndControls(glyph_name, hmtx, vmtx)
+    ends = controls.endPts if controls.numberOfContours >= 1 else list(range(len(controls.endPts)))
+    out: list[tuple[dict[str, tuple[float, float, float]], list[tuple[int, int]]]] = []
+    for var in raw_vars:
+        cloned = copy.deepcopy(var)
+        if any(pt is None for pt in cloned.coordinates):
+            cloned.calcInferredDeltas(coords, ends)
+            cloned.roundDeltas()
+        pts = [(int(otRound(p[0])), int(otRound(p[1]))) if p is not None else (0, 0) for p in cloned.coordinates]
+        out.append((copy.deepcopy(cloned.axes), pts))
+    return out
+
+
+def _rectangle_bar_geometry(
+    font: TTFont, glyph_name: str, orientation: str
+) -> tuple[list[tuple[int, int]], tuple[int, int], tuple[int, int]]:
+    """校验字形为四点在曲线上的轴对齐矩形条，返回 (坐标, 短轴范围, 长轴范围)。"""
+    glyf = font["glyf"]
+    g = glyf[glyph_name]
+    g.expand(glyf)
+    if g.isComposite() or g.numberOfContours != 1 or len(g.coordinates) != 4:
+        raise ValueError(f"破折号字形 {glyph_name} 必须是单轮廓 4 点简单字形")
+    if not all(int(f) & 1 for f in g.flags):
+        raise ValueError(f"破折号字形 {glyph_name} 必须是 4 个在曲线上的点")
+    coords = [(otRound(x), otRound(y)) for x, y in g.coordinates]
+    xs = sorted({x for x, _y in coords})
+    ys = sorted({y for _x, y in coords})
+    if len(xs) != 2 or len(ys) != 2 or len(set(coords)) != 4:
+        raise ValueError(f"破折号字形 {glyph_name} 不是轴对齐矩形：{coords}")
+    if orientation == "horizontal":
+        return coords, (ys[0], ys[1]), (xs[0], xs[1])
+    return coords, (xs[0], xs[1]), (ys[0], ys[1])
+
+
+def align_fullwidth_dash_weight(font: TTFont) -> dict[str, Any]:
+    """让全宽破折号（U+2015、ccmp 2em/3em 连字及其竖排形）的粗细曲线跟随 U+2014 的可变字重。
+
+    Source Han Sans 的 ZHS locl 会把 U+2014 / U+2E3A / U+2E3B 映射到全宽横线字形（uni2015 等），
+    这些字形在源 VF 中几乎没有字重变化（默认 415 内部字重厚度 42，900 仅 50），导致中文文本里的
+    “——” 在所有字重下看起来一样细；而单独出现时未触发 locl 的 uni2E3A 跟随 emdash 正常变化。
+    这里保留全宽字形的步进、横向跨度与中心位置，仅把粗细曲线重写为与 emdash 一致。
+    """
+    if "glyf" not in font or "gvar" not in font or "GSUB" not in font:
+        return {"fullwidth_dash_weight_fixed": 0}
+    cmap = font.getBestCmap() or {}
+    ref_name = cmap.get(0x2014)
+    fw_name = cmap.get(0x2015)
+    if not ref_name or not fw_name:
+        return {"fullwidth_dash_weight_fixed": 0}
+    glyf = font["glyf"]
+    ref_glyph = glyf[ref_name]
+    ref_glyph.expand(glyf)
+    if ref_glyph.isComposite() or ref_glyph.numberOfContours != 1 or len(ref_glyph.coordinates) != 4:
+        raise ValueError(f"参考破折号字形 {ref_name} 必须是单轮廓 4 点简单字形")
+    ref_coords = [(otRound(x), otRound(y)) for x, y in ref_glyph.coordinates]
+    ref_ys = sorted({y for _x, y in ref_coords})
+    if len(ref_ys) != 2:
+        raise ValueError(f"参考破折号字形 {ref_name} 不是水平矩形：{ref_coords}")
+    ref_bottom, ref_top = ref_ys
+    ref_thickness = ref_top - ref_bottom
+
+    def _row_delta(deltas: list[tuple[int, int]], y: int) -> int:
+        vals = {deltas[i][1] for i, (_x, py) in enumerate(ref_coords) if py == y}
+        if len(vals) != 1:
+            raise ValueError(f"参考破折号字形 {ref_name} 在 y={y} 处的水平边增量不一致：{sorted(vals)}")
+        return vals.pop()
+
+    profiles: list[tuple[dict[str, tuple[float, float, float]], int]] = []
+    for axes, deltas in _materialized_point_deltas(font, ref_name):
+        # 每个元组在其峰值处标量恰为 1，粗细增量 = 上边 y 增量 - 下边 y 增量
+        profiles.append((axes, _row_delta(deltas, ref_top) - _row_delta(deltas, ref_bottom)))
+    if not profiles:
+        return {"fullwidth_dash_weight_fixed": 0}
+
+    horizontal = [fw_name]
+    ligs = _ligature_outputs(font, "ccmp", fw_name)
+    for count in (2, 3):
+        target = ligs.get(count)
+        if target and target not in horizontal:
+            horizontal.append(target)
+    vertical = _single_sub_mapping(font, "vert")
+    vertical.update(_single_sub_mapping(font, "vrt2"))
+    targets: list[tuple[str, str]] = [(g, "horizontal") for g in horizontal]
+    for g in horizontal:
+        v = vertical.get(g)
+        if v and v != g and all(v != t for t, _o in targets):
+            targets.append((v, "vertical"))
+
+    fixed = 0
+    for name, orientation in targets:
+        if name not in glyf.glyphs:
+            raise ValueError(f"缺少全宽破折号字形 {name}")
+        coords, (short_lo, short_hi), _long = _rectangle_bar_geometry(font, name, orientation)
+        new_lo = otRound((short_lo + short_hi - ref_thickness) / 2)
+        new_hi = new_lo + ref_thickness
+        if orientation == "horizontal":
+            new_coords = [(x, new_hi if y == short_hi else new_lo) for x, y in coords]
+        else:
+            new_coords = [(new_hi if x == short_hi else new_lo, y) for x, y in coords]
+
+        glyph = glyf[name]
+        glyph.coordinates = type(glyph.coordinates)(new_coords)
+        glyph.recalcBounds(glyf)
+        adv, _lsb = font["hmtx"].metrics[name]
+        font["hmtx"].metrics[name] = (adv, glyph.xMin)
+        if orientation == "horizontal" and "vmtx" in font and name in font["vmtx"].metrics:
+            v_adv, tsb = font["vmtx"].metrics[name]
+            # 保持竖排原点（yMax + tsb）不变，避免加粗后竖排挂点漂移
+            font["vmtx"].metrics[name] = (v_adv, short_hi + tsb - new_hi)
+
+        new_vars: list[TupleVariation] = []
+        for axes, dt in profiles:
+            if orientation == "horizontal":
+                top_delta = otRound(dt / 2)
+                bottom_delta = top_delta - dt
+                deltas = [(0, top_delta if y == new_hi else bottom_delta) for _x, y in new_coords]
+            else:
+                right_delta = otRound(dt / 2)
+                left_delta = right_delta - dt
+                deltas = [(right_delta if x == new_hi else left_delta, 0) for x, _y in new_coords]
+            # 4 个幽灵点增量固定为 0，保持全宽步进不随字重变化
+            new_vars.append(TupleVariation(copy.deepcopy(axes), [*deltas, (0, 0), (0, 0), (0, 0), (0, 0)]))
+        font["gvar"].variations[name] = new_vars
+        fixed += 1
+    return {
+        "fullwidth_dash_weight_fixed": fixed,
+        "fullwidth_dash_targets": [name for name, _o in targets],
+        "fullwidth_dash_thickness_deltas": [dt for _a, dt in profiles],
+    }
+
+
 def slice_vertical_three_em_dash(
     font: TTFont,
     v3_name: str,

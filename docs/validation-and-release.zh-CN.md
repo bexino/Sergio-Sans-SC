@@ -8,7 +8,7 @@
 
 - 结构：必需表、无 DSIG、UPM 1000、head.fontRevision/lowestRecPPEM/flags、字形数 ≤ 64511、
   `head.yMin/yMax` 裁到 hhea（Android `includeFontPadding` 行高一致）。
-- 垂直度量：hhea 969/-241/0、typo 968/-241/0、win 968/241、USE_TYPO_METRICS、
+- 垂直度量：hhea 967/-205/0、typo 967/-205/0、win 967/205、USE_TYPO_METRICS、
   `sxHeight=543`、`sCapHeight=727`（证明 1.0245 光学缩放生效）。
 - 命名与 OS/2：nameID 1/2/4/5/6/16/17、nameID 0/3/13/14、achVendID、fsType=0、usWeightClass、
   usMaxContext、ulUnicodeRange bit57、码页 bit31、xAvgCharWidth；
@@ -38,7 +38,7 @@
 3. `sergio package --woff2-jobs 2` 由已通过门禁的 VF 自动重新编译 WOFF2，生成 1 个确定性 VF ZIP（含 TTF + WOFF2）、1 个小米 MTZ 主题包、2 个独立 `.woff2` 附件、`SHA256SUMS.txt`、`release-manifest.json` 与 `RELEASE_NOTES.md`；
 4. 自动打 tag `v<version>` 并 `gh release create` 上传全部产物（ZIP、MTZ、WOFF2、清单文件；已存在的 Release 则 `gh release upload --clobber` 覆盖更新）。
 
-GitHub Release 描述按仓库根目录的 `RELEASE_NOTES.md` 模板原样生成（只替换 `{{version}}` / `{{tag}}` 占位符）；需要修改描述时直接改这个文件。
+已发布的 Release 不再改写描述：重复运行只刷新上传的附件。新版本的 Release 描述按提交历史自动生成，统一为纯英文格式：自上一个 tag 以来的每个提交生成一行 `- <description>.`（去掉 conventional commit 前缀，跳过版本号提交），随后是 `---` 与指向 README 下载章节的中英文链接。首个版本写 `- Initial release.`；上游 pin 自动同步写 `- Keep up with upstream updates.`。若发布 tag 已存在，则以该 tag 的提交作为区间终点，后续 push 不会影响已发布版本的描述。
 
 ### WOFF2 网页字体
 

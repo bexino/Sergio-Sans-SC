@@ -545,6 +545,9 @@ def load_base(
     report["source_han_internal_axis"] = list(internal)
     report.update(apply_public_weight_axis(base, spec, variant))
     report.update(bake_pwid_and_sanitize(base, spec))
+    from .punctuation import align_fullwidth_dash_weight
+
+    report.update(align_fullwidth_dash_weight(base))
     report["hangul_widths_normalized"] = normalize_hangul_widths(base)
     if italic:
         report.update(shear_font(base, abs(spec.italic_angle)))

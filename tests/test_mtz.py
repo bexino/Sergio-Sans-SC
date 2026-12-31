@@ -38,7 +38,8 @@ class MtzTest(unittest.TestCase):
     def test_description_xml_contains_table(self) -> None:
         xml = render_description_xml(self.spec)
         self.assertIn("<fontWeight>150,200,250,305,340,400,480,540,630,700</fontWeight>", xml)
-        self.assertIn("<title><![CDATA[Sergio Sans SC]]></title>", xml)
+        self.assertIn("<title><![CDATA[切科黑体]]></title>", xml)
+        self.assertIn("<description><![CDATA[https://github.com/bexino/Sergio-Sans-SC]]></description>", xml)
 
     def test_mtz_filename(self) -> None:
         self.assertEqual(mtz_filename(self.spec), f"Sergio-Sans-SC-MTZ-{self.spec.version}.mtz")

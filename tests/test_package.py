@@ -95,14 +95,14 @@ class PackageTest(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             build_package_plans(self.root, self.spec, self.project)
 
-    def test_release_notes_template_is_used_verbatim(self) -> None:
+    def test_release_notes_use_unified_format(self) -> None:
         from sergio.package import _render_release_notes
+        from sergio.release_notes import DOWNLOAD_LINKS
 
-        template = (self.project / "RELEASE_NOTES.md").read_text(encoding="utf-8")
         rendered = _render_release_notes(self.spec, [], [], project_root=self.project)
-        expected = template.replace("{{version}}", self.spec.version).replace("{{tag}}", f"v{self.spec.version}")
-        self.assertEqual(rendered, expected)
-        self.assertIn(f"v{self.spec.version}", rendered)
+        lines = rendered.rstrip("\n").split("\n")
+        self.assertTrue(lines[0].startswith("- "))
+        self.assertEqual(lines[-3:], ["---", "", DOWNLOAD_LINKS])
         self.assertNotIn("{{", rendered)
 
     def test_missing_woff2_member_raises(self) -> None:

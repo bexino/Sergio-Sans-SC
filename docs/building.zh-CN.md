@@ -31,7 +31,7 @@ python -m sergio build hint                       # 12 个 hinted 静态（需 N
 | 工作流 | 触发 | 行为 |
 | --- | --- | --- |
 | `ci.yml` | push / PR | 单元测试 + SC Regular 冒烟 VF 构建 + 规则与 OTS 检查 |
-| `release.yml` | push `main` / tag `v*` / 手动 | 矩阵构建 2 个 VF → 规则 + OTS + FreeType 检查 → 自动编译 WOFF2 并打包 VF ZIP、MTZ 与独立 WOFF2 → 创建 Release（含 MTZ 与 WOFF2 附件，描述取自 `RELEASE_NOTES.md`） |
+| `release.yml` | push `main` / tag `v*` / 手动 | 矩阵构建 2 个 VF → 规则 + OTS + FreeType 检查 → 自动编译 WOFF2 并打包 VF ZIP、MTZ 与独立 WOFF2 → 创建 Release（含 MTZ 与 WOFF2 附件，描述由上一个 tag 以来的提交自动生成） |
 | `upstream-watch.yml` | 每日定时 | 比对三个上游源摘要，变化时递增版本、提交并触发 `release.yml`（随之重新编译并发布 WOFF2） |
 
 ## 阶段

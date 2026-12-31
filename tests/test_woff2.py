@@ -121,19 +121,21 @@ class Woff2Test(unittest.TestCase):
         self.assertEqual(
             names,
             {
-                self.spec.woff2_filename("base", False),
-                self.spec.woff2_filename("base", True),
+                "Sergio-Sans-SC-wght.woff2",
+                "Sergio-Sans-SC-Italic-wght.woff2",
             },
         )
         for name in names:
             self.assertTrue((dist / "webfonts" / name).is_file())
-            self.assertTrue((dist / name).exists() is False)
+            self.assertNotIn("[", name)
+            self.assertNotIn("]", name)
         on_disk = json.loads((dist / "release-manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(on_disk["asset_count"], 2)
         zip_path = dist / f"Sergio-Sans-SC-VF-{self.spec.version}.zip"
         with zipfile.ZipFile(zip_path) as zf:
             members = set(zf.namelist())
-        self.assertTrue(names <= members)
+        self.assertIn(self.spec.woff2_filename("base", False), members)
+        self.assertIn(self.spec.woff2_filename("base", True), members)
 
     def test_compile_webfonts_missing_source_raises(self) -> None:
         with self.assertRaises(FileNotFoundError):

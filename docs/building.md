@@ -31,7 +31,7 @@ The default output root is `build/fonts`; override it with `--out`.
 | Workflow | Trigger | Behaviour |
 | --- | --- | --- |
 | `ci.yml` | push / PR | Unit tests + smoke VF build for SC Regular + rule and OTS checks |
-| `release.yml` | push `main` / tag `v*` / manual | Matrix build of the 2 VFs → rule, OTS, and FreeType checks → auto-compile WOFF2 and package the VF ZIP, MTZ, and standalone WOFF2 → create a Release (including the MTZ and WOFF2 assets; body from `RELEASE_NOTES.md`) |
+| `release.yml` | push `main` / tag `v*` / manual | Matrix build of the 2 VFs → rule, OTS, and FreeType checks → auto-compile WOFF2 and package the VF ZIP, MTZ, and standalone WOFF2 → create a Release (including the MTZ and WOFF2 assets; body generated from the commits since the previous tag) |
 | `upstream-watch.yml` | daily schedule | Compare the digests of the three upstream sources; on change, increment the version, commit, and trigger `release.yml` (which also rebuilds and republishes WOFF2) |
 
 ## Stages

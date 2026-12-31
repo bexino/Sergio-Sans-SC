@@ -258,20 +258,21 @@ def package_release(
     pkg_records.sort(key=lambda r: r["filename"])
 
     # WOFF2 同时作为独立附件随 Release 发布，便于网页直接引用。
-    # 独立附件放在 dist/release/webfonts/ 子目录，规避 gh release 把文件名里的 [wght] 当作通配符。
+    # GitHub 会把附件名里的方括号替换掉，故独立附件用 -wght 命名（ZIP 内仍保留标准 [wght] 文件名）。
     asset_records: list[dict[str, Any]] = []
     asset_dir = dist_dir / "webfonts"
     asset_dir.mkdir(parents=True, exist_ok=True)
     for key in spec.variant_order:
         for italic in (False, True):
             src = webfonts_dir(font_root) / spec.woff2_filename(key, italic)
-            dst = asset_dir / src.name
+            asset_name = src.name.replace("[wght]", "-wght")
+            dst = asset_dir / asset_name
             tmp = dst.with_name(dst.name + ".writing")
             tmp.write_bytes(src.read_bytes())
             atomic_replace_path(tmp, dst)
             asset_records.append({
-                "filename": dst.name,
-                "path": f"webfonts/{dst.name}",
+                "filename": asset_name,
+                "path": f"webfonts/{asset_name}",
                 "size": dst.stat().st_size,
                 "sha256": sha256_file(dst),
             })
@@ -307,9 +308,6 @@ def package_release(
     return manifest
 
 
-RELEASE_NOTES_TEMPLATE = "RELEASE_NOTES.md"
-
-
 def _render_release_notes(
     spec: Spec,
     records: list[dict[str, Any]],
@@ -317,16 +315,11 @@ def _render_release_notes(
     *,
     project_root: Path | None = None,
 ) -> str:
-    """按仓库根目录 RELEASE_NOTES.md 模板原样生成 Release 描述（仅替换版本占位符）。
+    """Generate the English Release body (description bullets + download links) from git history."""
+    from .release_notes import render_release_notes
 
-    模板是 Release 描述的唯一维护处；每次发布沿用同一份文案，直到手动修改该文件。
-    """
     proot = (project_root or repo_root()).resolve()
-    template = proot / RELEASE_NOTES_TEMPLATE
-    if not template.is_file():
-        raise FileNotFoundError(f"缺少 Release 描述模板：{template}")
-    text = template.read_text(encoding="utf-8")
-    return text.replace("{{version}}", spec.version).replace("{{tag}}", f"v{spec.version}")
+    return render_release_notes(proot, spec.version)
 
 
 def verify_release_packages(dist_dir: Path) -> dict[str, Any]:

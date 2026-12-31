@@ -456,4 +456,23 @@ def _check_shaping(
     for text in ("中", "H", "x", "1"):
         adv = _shape(hb_font, text, language="en")[0][1]
         res.require(adv > 0, f"{text!r} 步进应为正，实际 {adv}")
+    # 8) 中文文本中的全宽破折号 “——” 必须随字重变化（ZHS locl 后仍保持可变粗细与 2em 步进）
+    if is_vf:
+        lo, hi = v.public_limit[0], v.public_limit[2]
+        dash_metrics: dict[int, dict[str, int]] = {}
+        for w in (lo, hi):
+            wf = _hb_font(font_path, float(w))
+            glyphs = _shape(wf, "中文——中文", language="zh-Hans")
+            res.require(len(glyphs) == 5, f"“中文——中文”应合成为 5 个字形，实际 {len(glyphs)}")
+            gid, adv = glyphs[2][0], glyphs[2][1]
+            extents = wf.get_glyph_extents(gid)
+            thickness = abs(int(extents.height)) if extents is not None else 0
+            dash_metrics[w] = {"gid": gid, "advance": adv, "thickness": thickness}
+            res.require(adv == 2000, f"中文全宽破折号步进应为 2000（wght={w}），实际 {adv}")
+        res.metrics["cjk_dash_weight"] = dash_metrics
+        t_lo, t_hi = dash_metrics[lo]["thickness"], dash_metrics[hi]["thickness"]
+        res.require(
+            t_hi >= t_lo * 2 and t_hi - t_lo >= 40,
+            f"中文全宽破折号粗细未随字重变化：wght={lo} 厚度 {t_lo}，wght={hi} 厚度 {t_hi}",
+        )
     order_font.close()

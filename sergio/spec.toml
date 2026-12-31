@@ -2,8 +2,8 @@
 # 构建、验证、打包与文档表格均从此文件读取，不手工分头维护。
 
 [project]
-version = "1.0.2"
-previous_version = "1.0.1"
+version = "1.0.3"
+previous_version = "1.0.2"
 vendor_id = "SERG"
 # 固定写入 head.modified 的默认时间（可用环境变量 SOURCE_DATE_EPOCH 覆盖）
 head_modified_utc = "2026-01-01T00:00:00Z"
@@ -26,15 +26,18 @@ source_han_limit = [250, 900]
 [head_bbox]
 clamp_y_to_hhea = true
 
+# 行盒中线 (ascent + descent) / 2 = 381 与 MiSans (1044 - 282) / 2 相同：Android 垂直居中时基线一致，
+# 修复状态栏时间上浮；行高 ascent - descent = 1172（1.172 em）对齐 One UI Sans / Roboto 的
+# 1242 / 1060 = 1.1717 em，收紧 One UI 过宽的行距。
 [vertical_metrics]
-hhea_ascent = 969
-hhea_descent = -241
+hhea_ascent = 967
+hhea_descent = -205
 hhea_line_gap = 0
-typo_ascent = 968
-typo_descent = -241
+typo_ascent = 967
+typo_descent = -205
 typo_line_gap = 0
-win_ascent = 968
-win_descent = 241
+win_ascent = 967
+win_descent = 205
 
 # 字重表：base_value 为公开 wght 轴坐标（MiSans/Xiaomi 域 150-700）；weight_class 为 OS/2.usWeightClass。
 [[weights]]
@@ -275,8 +278,8 @@ basis = "码位边界由三源并集自算，表级元数据自算并自洽断�
 [[differences]]
 id = "vertical-metrics"
 kind = "intentional"
-title = "垂直度量沿用更纱黑体数值"
-basis = "hhea 969/-241/0、typo 968/-241/0、win 968/241；不使用 Geist 的 1005/-295/0 与 1088/262，保证中英混排行距与更纱一致、基线对齐。"
+title = "垂直度量对齐 MiSans 行盒中线与 One UI Sans 行高"
+basis = "hhea/typo 967/-205/0、win 967/205：行盒中线 (967-205)/2 = 381 与 MiSans (1044-282)/2 相同，Android 垂直居中时基线一致、不再上浮；行高 1172/1000 = 1.172 em 对齐 One UI Sans / Roboto 的 1242/1060 = 1.1717 em，收紧 One UI 过宽的行距；不使用 MiSans 的 1044/-282（1.326 em 行高过宽）。"
 
 [[differences]]
 id = "chws-vchw"
@@ -301,6 +304,12 @@ id = "vertical-3em-dash-segments"
 kind = "intentional"
 title = "竖排 3em 破折号切分为三段 1em 无缝字形"
 basis = "vert/vrt2 中将 3em 破折号通过 MultipleSubst 替换为三段 1em 字形，切口各延伸 16 unit 重叠，正斜体全字重无缝连接。"
+
+[[differences]]
+id = "fullwidth-dash-weight"
+kind = "intentional"
+title = "全宽破折号粗细曲线对齐 U+2014 可变字重"
+basis = "Source Han Sans 的 ZHS locl 将中文破折号映射到全宽横线字形（uni2015、2em/3em 连字及竖排形），这些字形在源 VF 中几乎不随字重变化（内部 415 字重厚度 42，900 字重仅 50），导致中文文本里的“——”在任意字重下粗细相同；保留全宽步进、横向跨度与中心位置，仅把粗细曲线重写为与 emdash 一致（150/330/700 公开字重下 31/65/112）。"
 
 [[differences]]
 id = "nonhinting-head-flags"
@@ -330,5 +339,5 @@ basis = "HyperOS 以全局 10 档表（150/200/250/305/340/400/480/540/630/700�
 # MIUI/HyperOS 可变字体主题的 10 档字重表（必须恰好 10 个值，系统 checkFontVarWeight 才采用主题自带表）
 font_weight_table = [150, 200, 250, 305, 340, 400, 480, 540, 630, 700]
 theme_font_entry = "Roboto-Regular.ttf"
-title = "Sergio Sans SC"
-description = "Sergio Sans SC 可变字体（Geist + 思源黑体 SC + Inter 兜底）；MiSans 同域 150-700 十档字重。"
+title = "切科黑体"
+description = "https://github.com/bexino/Sergio-Sans-SC"

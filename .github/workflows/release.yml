@@ -111,30 +111,13 @@ jobs:
         run: |
           set -e
           TAG="${TAG}"
-          REPO="${GITHUB_REPOSITORY}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/release/*.zip dist/release/*.mtz dist/release/SHA256SUMS.txt dist/release/release-manifest.json --clobber
+            # Published releases keep their original description; only refresh the assets.
+            gh release upload "$TAG" dist/release/*.zip dist/release/*.mtz dist/release/webfonts/*.woff2 dist/release/SHA256SUMS.txt dist/release/release-manifest.json --clobber
           else
-            gh release create "$TAG" dist/release/*.zip dist/release/*.mtz dist/release/SHA256SUMS.txt dist/release/release-manifest.json \
+            gh release create "$TAG" dist/release/*.zip dist/release/*.mtz dist/release/webfonts/*.woff2 dist/release/SHA256SUMS.txt dist/release/release-manifest.json \
               --title "Sergio Sans SC ${TAG#v}" --notes-file dist/release/RELEASE_NOTES.md --latest
           fi
-          RELEASE_ID=$(gh release view "$TAG" --json databaseId --jq .databaseId)
-          # gh release 会把文件名里的 [wght] 当通配符，故 WOFF2 附件改用 REST API 上传（先清理同名旧附件）
-          existing=$(gh api "repos/${REPO}/releases/${RELEASE_ID}/assets" --paginate --jq '.[] | select(.name | endswith(".woff2")) | .id')
-          for id in $existing; do
-            gh api -X DELETE "repos/${REPO}/releases/${RELEASE_ID}/assets/${id}" >/dev/null
-          done
-          for f in dist/release/webfonts/*.woff2; do
-            name=$(basename "$f")
-            enc=$(.ci-venv/bin/python -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))' "$name")
-            curl -fsS -X POST \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
-              -H "Content-Type: application/octet-stream" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              --data-binary @"$f" \
-              "https://uploads.github.com/repos/${REPO}/releases/${RELEASE_ID}/assets?name=${enc}" >/dev/null
-            echo "已上传 WOFF2 附件：${name}"
-          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
