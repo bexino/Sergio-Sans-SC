@@ -81,7 +81,7 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(render_notes(["支持中文名。"]), expected)
         self.assertEqual(
             DOWNLOAD_LINKS,
-            "[下载说明](https://github.com/bexino/Sergio-Sans-SC/blob/main/README.zh-CN.md#%E4%B8%8B%E8%BD%BD)",
+            "[下载说明](https://github.com/bexino/Sergio-Sans-SC/blob/main/docs/INSTALL.md)",
         )
 
 

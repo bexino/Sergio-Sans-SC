@@ -36,7 +36,7 @@
 3. `sergio package --woff2-jobs 2` 由已通过门禁的 VF 自动重新编译 WOFF2，生成 1 个确定性 VF ZIP（含 TTF + WOFF2）、1 个小米 MTZ 主题包、2 个独立 `.woff2` 附件、`SHA256SUMS.txt`、`release-manifest.json` 与 `RELEASE_NOTES.md`；
 4. 自动打 tag `v<version>` 并 `gh release create` 上传全部产物（ZIP、MTZ、WOFF2、清单文件；已存在的 Release 则 `gh release upload --clobber` 覆盖更新）。
 
-已发布的 Release 不再改写描述：重复运行只刷新上传的附件。新版本的 Release 描述按提交历史自动生成，统一为中文格式：自上一个 tag 以来的每个提交生成一行 `- <描述>。`（去掉 `<type>:` 前缀，跳过版本号提交），随后是 `---` 与指向中文 README 下载章节的链接。首个版本写 `- 首次发布。`；上游 pin 自动同步写 `- 同步上游字体更新。`；没有可写条目时回退为 `- 维护性更新。`。若发布 tag 已存在，则以该 tag 的提交作为区间终点，后续 push 不会影响已发布版本的描述。
+已发布的 Release 不再改写描述：重复运行只刷新上传的附件。新版本的 Release 描述按提交历史自动生成，统一为中文格式：自上一个 tag 以来的每个提交生成一行 `- <描述>。`（去掉 `<type>:` 前缀，跳过版本号提交），随后是 `---` 与指向 `docs/INSTALL.md` 下载与安装章节的链接。首个版本写 `- 首次发布。`；上游 pin 自动同步写 `- 同步上游字体更新。`；没有可写条目时回退为 `- 维护性更新。`。若发布 tag 已存在，则以该 tag 的提交作为区间终点，后续 push 不会影响已发布版本的描述。
 
 ### WOFF2 网页字体
 
