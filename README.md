@@ -91,7 +91,7 @@ flowchart TB
 
 > [!NOTE]
 > - Static single-weight fonts and hinted fonts are not distributed with Releases; the repository retains the scripts for on-demand local builds.
-> - For detailed build, validation, and release procedures, see `docs/building.md` and `docs/validation-and-release.md` in the repository.
+> - For detailed build, validation, and release procedures, see `docs/building.md` and `docs/validation-and-release.md` in the repository (written in Chinese).
 
 ### Command-Line Download
 

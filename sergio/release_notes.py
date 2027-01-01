@@ -1,17 +1,15 @@
-"""Generate GitHub Release bodies in the unified format.
+"""按统一格式生成 GitHub Release 描述。
 
-Every release body is English only and contains nothing beyond the description
-bullets and the download links:
+发布说明一律使用中文，只包含描述条目与下载链接：
 
-    - <description>
+    - <描述>。
 
     ---
 
-    [Download Instructions](...) / [下载说明](...)
+    [下载说明](...)
 
-Descriptions come from the commits since the previous release tag, with the
-conventional-commit prefix stripped. Upstream pin-sync commits collapse into a
-single fixed description, and the first release uses "Initial release.".
+描述取自上一个发布 tag 以来的提交，去掉 `<type>:` 前缀。上游 pin 同步提交折叠为
+单条固定描述，首个版本使用“首次发布。”。
 """
 from __future__ import annotations
 
@@ -21,40 +19,40 @@ import subprocess
 from typing import Sequence
 
 DOWNLOAD_LINKS = (
-    "[Download Instructions](https://github.com/bexino/Sergio-Sans-SC#download)"
-    " / "
     "[下载说明](https://github.com/bexino/Sergio-Sans-SC/blob/main/README.zh-CN.md#%E4%B8%8B%E8%BD%BD)"
 )
-INITIAL_DESCRIPTION = "Initial release."
-UPSTREAM_DESCRIPTION = "Keep up with upstream updates."
-MAINTENANCE_DESCRIPTION = "Maintenance update."
+INITIAL_DESCRIPTION = "首次发布。"
+UPSTREAM_DESCRIPTION = "同步上游字体更新。"
+MAINTENANCE_DESCRIPTION = "维护性更新。"
 
 _CONVENTIONAL_PREFIX = re.compile(r"^[A-Za-z]+(?:\([^)]*\))?!?:\s*(?P<summary>.+)$")
-_UPSTREAM_SYNC = re.compile(r"^(?:chore(?:\([^)]*\))?!?:\s*)?(?:sync upstream\b|上游字体更新)")
-_VERSION_BUMP = re.compile(r"^(?:chore(?:\([^)]*\))?!?:\s*)?bump (?:the )?version\b", re.IGNORECASE)
+_UPSTREAM_SYNC = re.compile(r"^(?:chore(?:\([^)]*\))?!?:\s*)?(?:sync upstream\b|同步上游字体|上游字体更新)")
+_VERSION_BUMP = re.compile(r"^(?:chore(?:\([^)]*\))?!?:\s*)?(?:bump (?:the )?version\b|版本号)", re.IGNORECASE)
 
 
 def is_upstream_sync(subject: str) -> bool:
-    """Return True when the commit is an automated upstream pin sync."""
+    """判断提交是否为自动化的上游 pin 同步。"""
     return bool(_UPSTREAM_SYNC.match(subject.strip()))
 
 
 def describe_from_subject(subject: str) -> str | None:
-    """Turn a commit subject into a release-note description, or None to skip it."""
+    """把提交标题转为发布说明条目；返回 None 表示跳过该提交。"""
     text = subject.strip()
     if not text or is_upstream_sync(text) or _VERSION_BUMP.match(text):
         return None
     match = _CONVENTIONAL_PREFIX.match(text)
     if match:
         text = match.group("summary").strip()
-    text = text.rstrip(" .")
+    text = text.rstrip(" .。")
     if not text:
         return None
-    return f"{text[:1].upper()}{text[1:]}."
+    if text[-1] not in "。！？!?":
+        text += "。"
+    return text
 
 
 def describe_commits(subjects: Sequence[str], *, has_previous_tag: bool) -> list[str]:
-    """Build the ordered, de-duplicated description list for one release."""
+    """为单个 Release 生成有序且去重后的描述列表。"""
     if not has_previous_tag:
         return [INITIAL_DESCRIPTION]
     cleaned = [s.strip() for s in subjects if s.strip()]
@@ -69,7 +67,7 @@ def describe_commits(subjects: Sequence[str], *, has_previous_tag: bool) -> list
 
 
 def render_notes(descriptions: Sequence[str]) -> str:
-    """Render descriptions plus the fixed download links block."""
+    """渲染描述条目及固定的下载链接区块。"""
     bullets = "\n".join(f"- {d}" for d in descriptions)
     return f"{bullets}\n\n---\n\n{DOWNLOAD_LINKS}\n"
 
@@ -85,10 +83,9 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 
 def render_release_notes(project_root: Path, version: str) -> str:
-    """Render the release notes for ``v<version>`` from the repository history.
+    """根据仓库提交历史渲染 ``v<version>`` 的发布说明。
 
-    When the tag already exists its commit is used as the range end, so later
-    pushes do not rewrite the notes of an already published release.
+    当 tag 已存在时以其提交作为区间终点，后续 push 不会改写已发布版本的说明。
     """
     root = Path(project_root).resolve()
     tag = f"v{version}"

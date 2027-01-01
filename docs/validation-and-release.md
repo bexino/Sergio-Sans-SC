@@ -1,74 +1,67 @@
-# Validation and Release
+# 验证与发布
 
-[![简体中文](https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-FF5200)](validation-and-release.zh-CN.md)
+## 规则门禁（`sergio check`）
 
-## Rule gates (`sergio check`)
+全部为**自洽断言**，不读取任何上游静态成品：
 
-All checks are **self-consistency assertions**; no upstream static build artifacts are read.
+- 结构：必需表、无 DSIG、UPM 1000、head.fontRevision/lowestRecPPEM/flags、字形数 ≤ 64511、
+  `head.yMin/yMax` 裁到 hhea（Android `includeFontPadding` 行高一致）。
+- 垂直度量：hhea 967/-205/0、typo 967/-205/0、win 967/205、USE_TYPO_METRICS、
+  `sxHeight=543`、`sCapHeight=727`（证明 1.0245 光学缩放生效）。
+- 命名与 OS/2：nameID 1/2/4/5/6/16/17、nameID 0/3/13/14、achVendID、fsType=0、usWeightClass、
+  usMaxContext、ulUnicodeRange bit57、码页 bit31、xAvgCharWidth；
+  nameID 25 等于家族 PostScript 前缀，且 nameID 1/4/6/16/25 不出现去空格的连写驼峰。
+- 码位：cmap 恰好 46290 项、无私用区、UVS 存在；特性烘焙按 `spec.latin.bake_features` 断言——
+  `ss05` 已烘焙（U+0049 指向 ss05 目标字形）、`ss03` 未启用（U+006C 保持原版 l）。
+  默认开启特性（`default_on_features`）：`ss11` 的 lookup 必须并入 `ccmp`。
+- `OS/2.usWeightClass` 按规范字重类断言（与公开轴坐标解耦）；fvar 轴区间 = `public_limit`（150/330/700），
+  命名实例坐标 = 字重表 `base_value`。
+- 变分：fvar 仅 wght 且区间等于 variant.public_limit、avar 锚点、6 个命名实例、
+  MVAR/HVAR、gvar 覆盖率、kern/mark/chws/tnum/vert 特性存在。
+- 排版行为（HarfBuzz）：calt 冒号仅在数字之间替换且上移 102、箭头连字、
+  tnum 全等宽 / 默认比例、AV 字偶距、chws 压缩相邻标点、全角标点 1000 步进。
 
-- Structure: required tables, no DSIG, UPM 1000, `head.fontRevision`/`lowestRecPPEM`/`flags`, glyph count ≤ 64511,
-  and `head.yMin/yMax` clamped to hhea (consistent with Android `includeFontPadding` line height).
-- Vertical metrics: hhea 967/-205/0, typo 967/-205/0, win 967/205, `USE_TYPO_METRICS`,
-  `sxHeight=543`, `sCapHeight=727` (proving the 1.0245 optical scaling is in effect).
-- Naming and OS/2: nameID 1/2/4/5/6/16/17, nameID 0/3/13/14, `achVendID`, `fsType=0`, `usWeightClass`,
-  `usMaxContext`, `ulUnicodeRange` bit57, code page bit31, and `xAvgCharWidth`;
-  nameID 25 equals the family PostScript prefix, and nameID 1/4/6/16/25 contains no space-stripped camel case.
-- Code points: cmap has exactly 46290 entries, no Private Use Area, and UVS is present; feature baking is asserted
-  according to `spec.latin.bake_features` — `ss05` is baked (U+0049 maps to the ss05 target glyph) and `ss03`
-  is not enabled (U+006C remains the original `l`).
-  For features enabled by default (`default_on_features`), the `ss11` lookups must be merged into `ccmp`.
-- `OS/2.usWeightClass` is asserted according to the standard weight class (decoupled from public axis coordinates);
-  the fvar axis range equals `public_limit` (150/330/700), and named instance coordinates equal the weight table's `base_value`.
-- Variations: fvar has only `wght` and its range equals `variant.public_limit`, `avar` anchors, 6 named instances,
-  MVAR/HVAR, gvar coverage, and the presence of `kern`/`mark`/`chws`/`tnum`/`vert` features.
-- Layout behaviour (HarfBuzz): the calt colon is substituted and raised by 102 only between digits, arrow ligatures,
-  `tnum` is fully tabular / proportional by default, AV kerning, `chws` compresses adjacent punctuation, and full-width
-  punctuation advances in 1000-unit steps.
+二进制门禁（`checks/binary.py`）：
 
-Binary gates (`checks/binary.py`):
+- `check_ots`：OTS 消毒；
+- `scan_freetype_pedantic`：FreeType 严格模式全字形 × 字号扫描（`fast` 39 字号 / `full` 120 字号），
+  要求 0 执行中止。
 
-- `check_ots`: OTS sanitisation;
-- `scan_freetype_pedantic`: strict FreeType scan of all glyphs × font sizes (`fast`: 39 sizes / `full`: 120 sizes),
-  requiring 0 execution aborts.
+## 发布
 
-## Release
+`release.yml` 在推送到 `main`、推送 tag `v*` 或手动触发时执行：
 
-`release.yml` runs on push to `main`, tag `v*`, or manual dispatch:
+1. 2 个 VF（base 家族 × 正/斜，矩阵作业）；
+2. `sergio check --scope vf --ft-mode fast --ots --write-gate`；
+3. `sergio package --woff2-jobs 2` 由已通过门禁的 VF 自动重新编译 WOFF2，生成 1 个确定性 VF ZIP（含 TTF + WOFF2）、1 个小米 MTZ 主题包、2 个独立 `.woff2` 附件、`SHA256SUMS.txt`、`release-manifest.json` 与 `RELEASE_NOTES.md`；
+4. 自动打 tag `v<version>` 并 `gh release create` 上传全部产物（ZIP、MTZ、WOFF2、清单文件；已存在的 Release 则 `gh release upload --clobber` 覆盖更新）。
 
-1. Build the 2 VFs (base family × upright/italic, matrix job);
-2. `sergio check --scope vf --ft-mode fast --ots --write-gate`;
-3. `sergio package --woff2-jobs 2` auto-recompiles WOFF2 from the gated VFs and produces 1 deterministic VF ZIP (TTF + WOFF2), 1 Xiaomi MTZ theme package, 2 standalone `.woff2` assets, `SHA256SUMS.txt`, `release-manifest.json`, and `RELEASE_NOTES.md`;
-4. Automatically create tag `v<version>` and upload all artifacts (ZIP, MTZ, WOFF2, manifest files) with `gh release create` (or `gh release upload --clobber` for an existing release).
+已发布的 Release 不再改写描述：重复运行只刷新上传的附件。新版本的 Release 描述按提交历史自动生成，统一为中文格式：自上一个 tag 以来的每个提交生成一行 `- <描述>。`（去掉 `<type>:` 前缀，跳过版本号提交），随后是 `---` 与指向中文 README 下载章节的链接。首个版本写 `- 首次发布。`；上游 pin 自动同步写 `- 同步上游字体更新。`；没有可写条目时回退为 `- 维护性更新。`。若发布 tag 已存在，则以该 tag 的提交作为区间终点，后续 push 不会影响已发布版本的描述。
 
-A release that is already published keeps its original body: re-runs only refresh the uploaded assets and never rewrite the description. The body of a new release is generated from the commit history in a fixed English-only format: one `- <description>.` bullet per commit since the previous tag (the conventional-commit prefix is stripped, version-bump commits are skipped), a `---` rule, and the download links to the README download sections. The first release renders as `- Initial release.`; an automated upstream pin sync renders as `- Keep up with upstream updates.`. When the release tag already exists, its commit is used as the range end, so later pushes do not affect the notes of an already published release.
+### WOFF2 网页字体
 
-### WOFF2 web fonts
+`sergio build woff2`（以及 `sergio package` 自动执行）用 fontTools + Brotli 把 `variable/*.ttf` 压缩为 `webfonts/*.woff2`：
 
-`sergio build woff2` (and automatically `sergio package`) compresses `variable/*.ttf` into `webfonts/*.woff2` using fontTools + Brotli:
+- 文件名沿用 VF 主名（`Sergio-Sans-SC[wght].woff2`、`Sergio-Sans-SC-Italic[wght].woff2`）；
+- 压缩后核对 WOFF2 头部与表目录与源 TTF 一致（签名、长度、sfnt flavor、表数量与表标签；WOFF2 编码会丢弃 `DSIG`）；
+- 每次 Release 都由已通过检查的 VF 重新编译 WOFF2，打进 VF ZIP 并作为独立附件发布，记录在 `release-manifest.json` 的 `assets` 与 `SHA256SUMS.txt` 中。
 
-- The WOFF2 files keep the VF basenames (`Sergio-Sans-SC[wght].woff2`, `Sergio-Sans-SC-Italic[wght].woff2`);
-- After compression, the WOFF2 header and table directory are checked against the source TTF (signature, length, sfnt flavor, table count and tags; `DSIG` is dropped by WOFF2 encoding);
-- Every Release recompiles WOFF2 from the checked VFs, bundles them inside the VF ZIP, and attaches them as standalone assets listed under `assets` in `release-manifest.json` and in `SHA256SUMS.txt`.
+### 小米 MTZ 主题包
 
-### Xiaomi MTZ theme package
+`sergio mtz`（或 `sergio package`）由正体 VF 生成 `Sergio-Sans-SC-MTZ-<version>.mtz`：
 
-`sergio mtz` (or `sergio package`) generates `Sergio-Sans-SC-MTZ-<version>.mtz` from the upright VF:
+- 成员：`description.xml`、`fonts/Roboto-Regular.ttf`、`preview/preview_fonts_0.jpg`、`preview/preview_fonts_small_0.jpg`
+  （HyperOS 主题管理器缺少 preview 会导入失败；预览图复用仓库资产 `sergio/assets/xiaomi_mtz/`，不每次重生成）；
+- `description.xml` 的 `<fontWeight>` 恰好 10 个值（`spec.xiaomi.font_weight_table`，MiSans 同域 150–700）；
+  系统 `FontSettings.checkFontVarWeight()` 只在长度恰为 10 时采用主题自带表；
+- 打包后由 `verify_mtz()` 只读核验（成员精确、字重表合法、内嵌字体与当前 VF 一致）。
 
-- Members: `description.xml`, `fonts/Roboto-Regular.ttf`, `preview/preview_fonts_0.jpg`,
-  `preview/preview_fonts_small_0.jpg`
-  (the HyperOS Theme Manager fails to import without previews; the preview images reuse the repository assets
-  in `sergio/assets/xiaomi_mtz/` and are not regenerated on every run);
-- `<fontWeight>` in `description.xml` contains exactly 10 values (`spec.xiaomi.font_weight_table`, the same domain as MiSans, 150–700);
-  the system's `FontSettings.checkFontVarWeight()` uses the theme's own table only when its length is exactly 10;
-- After packaging, `verify_mtz()` performs a read-only check (exact members, valid weight table, embedded font identical to the current VF).
+单字重静态（unhinted / hinted）不在发布范围内；如需，用 `sergio build static` / `sergio build hint`
+在本地构建。打包门禁要求检查标记启用 OTS 且 `ft_mode` 为 `fast` 或 `full`。
 
-Single-weight statics (unhinted / hinted) are out of release scope; when needed, build them locally with
-`sergio build static` / `sergio build hint`. The packaging gate requires check markers with OTS enabled and
-`ft_mode` set to `fast` or `full`.
+`upstream-watch.yml` 每日比对三个上游源的远端状态；一旦变化就递增 `spec.toml` 的
+`version`（`previous_version` 记录上一版）并触发 `release.yml`。
 
-`upstream-watch.yml` compares the remote state of the three upstream sources daily; whenever it changes, it increments
-`version` in `spec.toml` (`previous_version` records the previous version) and triggers `release.yml`.
+## 版本号
 
-## Version numbers
-
-`version` has the form `MAJOR.MINOR.PATCH`; `head.fontRevision` is written as `MAJOR.MM` + `PP` (for example, `1.2.3` → `1.0203`).
+`version` 形如 `MAJOR.MINOR.PATCH`，`head.revision` 写为 `MAJOR.MM` + `PP`（例：`1.2.3` → `1.0203`）。

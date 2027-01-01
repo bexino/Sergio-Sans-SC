@@ -315,7 +315,7 @@ def _render_release_notes(
     *,
     project_root: Path | None = None,
 ) -> str:
-    """Generate the English Release body (description bullets + download links) from git history."""
+    """由提交历史生成中文 Release 描述（描述条目 + 下载链接）。"""
     from .release_notes import render_release_notes
 
     proot = (project_root or repo_root()).resolve()

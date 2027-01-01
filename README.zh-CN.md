@@ -91,7 +91,7 @@ flowchart TB
 
 > [!NOTE]
 > - 单字重静态字体与 hinted 字体不随 Release 发布，仓库保留脚本供本地按需构建。
-> - 详细的构建、验证与发布流程见仓库 `docs/building.zh-CN.md` 与 `docs/validation-and-release.zh-CN.md`。
+> - 详细的构建、验证与发布流程见仓库 `docs/building.md` 与 `docs/validation-and-release.md`。
 
 ###  命令行下载
 

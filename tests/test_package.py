@@ -102,6 +102,7 @@ class PackageTest(unittest.TestCase):
         rendered = _render_release_notes(self.spec, [], [], project_root=self.project)
         lines = rendered.rstrip("\n").split("\n")
         self.assertTrue(lines[0].startswith("- "))
+        self.assertTrue(lines[0].endswith("。"))
         self.assertEqual(lines[-3:], ["---", "", DOWNLOAD_LINKS])
         self.assertNotIn("{{", rendered)
 

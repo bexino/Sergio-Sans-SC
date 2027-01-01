@@ -112,7 +112,7 @@ jobs:
           set -e
           TAG="${TAG}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            # Published releases keep their original description; only refresh the assets.
+            # 已发布的 Release 保留原描述，仅刷新上传的附件。
             gh release upload "$TAG" dist/release/*.zip dist/release/*.mtz dist/release/webfonts/*.woff2 dist/release/SHA256SUMS.txt dist/release/release-manifest.json --clobber
           else
             gh release create "$TAG" dist/release/*.zip dist/release/*.mtz dist/release/webfonts/*.woff2 dist/release/SHA256SUMS.txt dist/release/release-manifest.json \
